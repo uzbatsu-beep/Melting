@@ -1,0 +1,15 @@
+{
+  "name": "melt-al",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Melt-Al — учебное пособие по плавлению алюминия (single-file SPA). Dev tools only: regression and DOM smoke.",
+  "scripts": {
+    "test": "node tests/regression.mjs",
+    "smoke": "node tests/dom_smoke.mjs",
+    "ci": "npm test && npm run smoke"
+  },
+  "devDependencies": {
+    "jsdom": "^31.2.0"
+  }
+}
