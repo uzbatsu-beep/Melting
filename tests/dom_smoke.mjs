@@ -87,6 +87,8 @@ t("charge recovery 85% increases ligature to 5,2", txt("#chAdd").includes("5,2")
 setClick("#chRec100");
 {
   const alSel = document.querySelector("#chAlloy");
+  if (alSel) { alSel.value = "ak12m2"; alSel.dispatchEvent(new window.Event("change", { bubbles: true })); }
+  t("charge AK12M2 preset checks radiator window", txt("#chB").includes("АК12М2") && document.querySelector("#chTg")?.value === "0.1", txt("#chB") + " / " + document.querySelector("#chTg")?.value);
   if (alSel) { alSel.value = "sila36"; alSel.dispatchEvent(new window.Event("change", { bubbles: true })); }
   t("charge Silafont-36 preset flags Fe & dilution", txt("#chB").includes("Silafont-36") && !txt("#chDil").includes("не нужно"), txt("#chB") + " / " + txt("#chDil"));
   if (alSel) { alSel.value = "46000"; alSel.dispatchEvent(new window.Event("change", { bubbles: true })); }
@@ -183,15 +185,18 @@ t("casecalc actual 270,1", txt("#ccAct").includes("270,1"), txt("#ccAct"));
 t("casecalc time 3,60", txt("#ccTime").includes("3,60"), txt("#ccTime"));
 t("casecalc ligature by probe 5,7", txt("#ccLig").includes("5,7"), txt("#ccLig"));
 t("casecalc status badge ok", txt("#ccB").includes("в окнах"), txt("#ccB"));
+setClick('[data-cc="ak12m2"]');
+t("casecalc AK12M2 radiator scenario 11,90 / 2,13 / 0,80 / SF 1,34 / lig 0,0", txt("#ccSi").includes("11,90") && txt("#ccCu").includes("2,13") && txt("#ccFe").includes("0,80") && txt("#ccSf").includes("1,34") && txt("#ccLig").includes("0,0") && txt("#ccB").includes("АК12М2"), txt("#ccSi") + "/" + txt("#ccFe") + "/" + txt("#ccB"));
+setClick('[data-cc="46000"]');
 setClick("#ccCopy");
 t("casecalc copy log confirms", txt("#ccCopy").includes("Скопировано"), txt("#ccCopy"));
 {
   const inp = document.querySelector('[data-widget="glossary"] #glQ');
   t("glossary input present", !!inp);
   if (inp) { inp.value = "bifilm"; inp.dispatchEvent(new window.Event("input", { bubbles: true })); }
-  t("glossary EN search bifilm 2/55", txt('[data-widget="glossary"]').includes("2 из 55"), txt('[data-widget="glossary"]').slice(-80));
+  t("glossary EN search bifilm 2/60", txt('[data-widget="glossary"]').includes("2 из 60"), txt('[data-widget="glossary"]').slice(-80));
   setClick("#glClear");
-  t("glossary clear resets 55/55", txt('[data-widget="glossary"]').includes("55 из 55"), txt('[data-widget="glossary"]').slice(-80));
+  t("glossary clear resets 60/60", txt('[data-widget="glossary"]').includes("60 из 60"), txt('[data-widget="glossary"]').slice(-80));
 }
 
 // global search modal (including RU layout KeyK, synonyms, snippets & same-part glossary sync on part 4)
@@ -206,7 +211,7 @@ await new Promise(r => setTimeout(r, 80));
 const glHit = [...document.querySelectorAll(".sm-item")].find(b => b.textContent.includes("Термин"));
 if (glHit) glHit.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
 await new Promise(r => setTimeout(r, 80));
-t("same-part glossary sync updates filter", document.querySelector("#glQ")?.value === "Бифильм" && txt('[data-widget="glossary"]').includes("3 из 55"), document.querySelector("#glQ")?.value + "/" + txt('[data-widget="glossary"]').slice(-80));
+t("same-part glossary sync updates filter", document.querySelector("#glQ")?.value === "Бифильм" && txt('[data-widget="glossary"]').includes("3 из 60"), document.querySelector("#glQ")?.value + "/" + txt('[data-widget="glossary"]').slice(-80));
 
 await goPart(1);
 {

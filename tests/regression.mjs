@@ -90,8 +90,15 @@ if (X) {
   // furnace honesty: no invented passport numbers next to the names (capacity/power placeholders stay explicit)
   t("furnace passport gap marked", html.includes("паспортные значения не внесены"));
 
-  // audit v1.1 & P0 v1.2 contracts: EN 1706 alloy windows, solidus/liquidus, Sieverts, GOST 1583/1639, MONITOR.fe USL
-  t("alloy table EN1706 corrected", html.includes("Si 10,5–13,5; Mg ≤0,10; Fe ≤1,0") && html.includes("Si 9,5–11,5; Mn 0,5–0,8; Mg 0,10–0,50; Fe ≤0,15"));
+  // audit v1.1, P0 v1.2 & B2 v1.5 contracts: EN 1676/1706 alloy windows, solidus/liquidus, Sieverts, GOST 1583/1639, MONITOR.fe USL
+  t("alloy table EN1676/1706 corrected", html.includes("Si 10,5–13,5; Cu ≤0,10; Mg ≤0,05; Fe ≤1,0") && html.includes("Si 9,5–11,5; Mn 0,5–0,8; Mg 0,10–0,50; Fe ≤0,15"));
+  t("B2 HPDC sync: AK12M2 & EN AB-46100", html.includes("АК12М2 (ГОСТ 1583-93)") && html.includes("EN AB-46100 / AC-46100"));
+  t("B2 EN 1676:2020 ingot vs EN 1706 casting", html.includes("EN 1676:2020") && html.includes("EN 1706:2020+A1:2021"));
+  t("B2 bimetallic scrap prohibition & radiator returns", html.includes("Биметаллический брак") && html.includes("33–36 %"));
+  t("B2 PoDFA & Bifilm Index thresholds", html.includes("0,01–0,05") && html.includes("<10 мм"));
+  t("B2 HPDC module 5 dosing reference & no typo", html.includes("пособие HPDC, модуль 5") && !html.includes("малоуглеродистых по железу"));
+  t("B2 chip briquetting & drying workflow", html.includes("Гидравлическое брикетирование") && html.includes("92–94 %"));
+  t("B2 filtration CFF / BPF / MPF", html.includes("BPF (RMF, SiC)") && html.includes("MPF"));
   t("window distinction vs HPDC dosing", html.includes("дозирование при литье — 650–710 °C по пособию HPDC"));
   t("m2 solidus-liquidus fixed", !html.includes("в интервале ~580–660 °C — кашеобразное плавление") && html.includes("от солидуса до ликвидуса"));
   t("m2 charging order fixed", !html.includes("загрузку ведут до полного расплавления"));
@@ -135,7 +142,7 @@ if (X) {
   }
 
   // glossary (exact count is part of the published contract: plan §3)
-  t("glossary EN parallel, exactly 55", GLOSSARY.length === GLOSSARY_EN.length && GLOSSARY.length === 55,
+  t("glossary EN parallel, exactly 60", GLOSSARY.length === GLOSSARY_EN.length && GLOSSARY.length === 60,
     `${GLOSSARY.length}/${GLOSSARY_EN.length}`);
 
   // mixed Cyrillic/Latin adjacent letters in book data (typos like Latin 'a' in a Russian word);
@@ -179,6 +186,17 @@ if (X) {
   t("case Mg 0,214", Math.abs(mgMix - 0.214) < 1e-9, String(mgMix));
   t("case Fe 0,64", Math.abs(feMix - 0.64) < 1e-9, String(feMix));
   t("case Mn 0,28 & SF 1,20", Math.abs(mnMix - 0.28) < 1e-9 && Math.abs((feMix + 2 * mnMix) - 1.20) < 1e-9, `${mnMix}/${feMix + 2 * mnMix}`);
+  // radiator AK12M2 case (module 16): 300/25/175 kg (35% returns)
+  {
+    const akSi = (300 * 11.8 + 25 * 11.7 + 175 * 12.1) / 500;
+    const akCu = (300 * 2.1 + 25 * 2.0 + 175 * 2.2) / 500;
+    const akMg = (300 * 0.12 + 25 * 0.05 + 175 * 0.08) / 500;
+    const akFe = (300 * 0.72 + 25 * 0.88 + 175 * 0.92) / 500;
+    const akMn = (300 * 0.25 + 25 * 0.28 + 175 * 0.30) / 500;
+    t("case AK12M2 Si 11,90 / Cu 2,13 / Mg 0,103 / Fe 0,80 / SF 1,34",
+      Math.abs(akSi - 11.90) < 1e-9 && Math.abs(akCu - 2.13) < 1e-9 && Math.abs(akMg - 0.1025) < 1e-9 &&
+      Math.abs(akFe - 0.798) < 1e-9 && Math.abs((akFe + 2 * akMn) - 1.336) < 1e-9);
+  }
   // dilution example (m8): 500 kg Fe 1.45 -> 1.20 with ingot Fe 0.15
   t("dilution m8 119 kg", Math.abs(500 * (1.45 - 1.20) / (1.20 - 0.15) - 119.05) < 0.1);
   // Archimedes RPT default: 100g air, 61.5g water -> 2.597 g/cm3
@@ -219,8 +237,8 @@ if (X) {
 }
 
 // version consistency
-const vcount = [...html.matchAll(/1\.4 от 17 декабря 2026/g)].length;
-t("version 1.4 present x2+", vcount >= 2, String(vcount));
+const vcount = [...html.matchAll(/1\.5 от 21 декабря 2026/g)].length;
+t("version 1.5 present x2+", vcount >= 2, String(vcount));
 t("no pc- storage keys left", !/\bpc-(theme|ws|check)/.test(html));
 t("no Powder remnant", !/Powder/.test(html));
 t("no placeholder markers", !/__[A-Z0-9_]+__/.test(html));
@@ -231,7 +249,7 @@ const planCurrent = plan.slice(plan.indexOf("## 3. Индекс разделов
 t("plan has current-state sections", planCurrent.length > 0);
 t("plan current catalog 18", planCurrent.includes("Каталог 18 дефектов"));
 t("plan current diagwiz 18/18", planCurrent.includes("(18/18)"));
-t("plan current glossary 55", planCurrent.includes("из 55"));
+t("plan current glossary 60", planCurrent.includes("из 60"));
 t("plan current catalog limit 18", planCurrent.includes("Каталог дефектов (18)"));
 t("plan current figures 16", planCurrent.includes("Рисунки (16)"));
 
