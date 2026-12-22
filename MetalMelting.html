@@ -1304,9 +1304,9 @@ const PARTS=[
             "Каждый круг переплава добавляет железу шанс остаться (железо не выгорает и не снимается съёмом как оксид), а поверхности кусков — оксидную плёнку. Поэтому оборот с высоким Fe разбавляют чушкой, а долю оборота в шихте ограничивают по самому тугому элементу окна — чаще всего именно по железу."
           ),
           FRM(
-            ["fmax = (Feцель − Feчушка) / (Feоборот − Feчушка)"],
+            ["Feсмеси = Feчушка + f·(Feоборот − Feчушка) ≤ Feцель, 0 ≤ f ≤ 1"],
             [
-              "f — доля оборота в шихте · Fe — массовые доли железа в потоках и цели, % · формула — для одного элемента при двух потоках"
+              "f — доля оборота в шихте · Fe — массовые доли железа в потоках и цели, % · при Feоборот > Feчушка ограничена доля сверху, при Feоборот < Feчушка — снизу; при равенстве проверяют оба потока относительно цели"
             ],
             "<b>Пример.</b> Цель Fe ≤0,9 %; чушка 0,15 %; оборот 1,6 %: fmax = (0,9−0,15)/(1,6−0,15) ≈ 0,52 — оборота не больше ~52 % массы шихты."
           ),
@@ -2395,8 +2395,7 @@ $$("input,select",body).forEach(el=>el.addEventListener("input",sync));
 $("#fuSend",body).addEventListener("click",()=>{
 sync();const cap=parseFloat($("#fuCap",body).value),pow=parseFloat($("#fuPow",body).value),eta=parseFloat($("#fuEta",body).value),mode=$("#fuMode",body).value;
 if(!(cap>0&&pow>0)){$("#fuStatus",body).innerHTML=`<span class="badge b-warn">введите загрузку (кг) и мощность/расход перед передачей в m4</span>`;return;}
-setWS({hcM:cap,hcMode:mode,hcP:pow,hcFurn:f.name});
-if(eta>=10&&eta<=95)setWS({hcE:eta});
+setWS({hcM:cap,hcMode:mode,hcP:pow,hcFurn:f.name,hcE:eta>=10&&eta<=95?eta:""});
 saveWS();
 const hcEl=document.querySelector('[data-widget="heatcalc"] .w-body');
 if(hcEl)WIDGETS.heatcalc(hcEl);
@@ -2427,8 +2426,8 @@ ${field("КПД печи с потерями","%",`type="number" id="hcE" step="
 const calc=()=>{
 const md=$("#hcMode",root).value,m=parseFloat($("#hcM",root).value),T0=parseFloat($("#hcT0",root).value),Tp=parseFloat($("#hcTp",root).value),Praw=parseFloat($("#hcP",root).value),eta=parseFloat($("#hcE",root).value);
 $("#hcPLab",root).innerHTML=md==="elec"?`Мощность печи <span class="unit">· кВт</span>`:md==="gas_m3"?`Расход газа горелок <span class="unit">· нм³/ч</span>`:`Мощность горелок <span class="unit">· тыс. ккал/ч</span>`;
-setWS({hcMode:md,hcM:m,hcT0:T0,hcTp:Tp,hcP:Praw,hcE:eta});
-if(!(m>0&&Tp>=650&&T0<650&&Praw>0&&eta>0&&eta<=100)){$("#hcB",root).innerHTML=`<span class="badge b-warn">проверьте ввод: Tзал ≥ 650 °C, масса и мощность > 0</span>`;["hcPer","hcTh","hcAct","hcSpec","hcTime"].forEach(id=>setOut(root,id,"—"));$("#hcBar",root).innerHTML="";$("#hcLeg",root).innerHTML="";return;}
+setWS({hcMode:md,hcM:m,hcT0:T0,hcTp:Tp,hcP:Praw,hcE:Number.isFinite(eta)?eta:""});
+if(!(m>0&&Tp>=650&&T0<650&&Praw>0&&eta>=10&&eta<=95)){$("#hcB",root).innerHTML=`<span class="badge b-warn">проверьте ввод: Tзал ≥ 650 °C, масса и мощность > 0, КПД 10–95 % (введите явно для выбранной печи)</span>`;["hcPer","hcTh","hcAct","hcSpec","hcTime"].forEach(id=>setOut(root,id,"—"));$("#hcBar",root).innerHTML="";$("#hcLeg",root).innerHTML="";return;}
 const qSol=1.00*(660-T0),qMelt=397,qSup=Math.max(0,1.08*(Tp-660)),per=1.00*(660-T0)+397+1.08*(Tp-660);
 const kwh=m*per/3600,kwhAct=kwh/(eta/100),kwhPerT=kwhAct/(m/1000);
 const Pkw=md==="elec"?Praw:md==="gas_m3"?Praw*9.5:Praw*1000/860;
@@ -2487,18 +2486,21 @@ root.innerHTML=`<div class="presets"><span class="plab">Предел Fe марк
 <button type="button" class="mini-btn" data-rfe="0.14">Silafont-36 · 0,14 %</button></div>
 <div class="w-grid">${field("Цель по Fe в смеси","%",`type="number" id="rlT" step="0.05" min="0.01" max="3" value="${av("rlT",0.9)}"`)}${field("Fe чушки","%",`type="number" id="rlV" step="0.05" min="0" max="3" value="${av("rlV",0.15)}"`)}${field("Fe оборота","%",`type="number" id="rlR" step="0.05" min="0.01" max="5" value="${av("rlR",1.6)}"`)}</div>
 <div class="ebar" id="rlBar" aria-label="Доля оборота и чушки"></div><div class="eleg" id="rlLeg"></div>
-<div class="w-outs">${out("rlF","Макс. доля оборота fmax","%")}<div class="w-out"><div class="l">Оценка</div><div style="margin-top:7px" id="rlB">—</div></div></div>
-<div class="w-note">Двухпотоковая модель: fmax = (Feцель − Feчушка)/(Feоборот − Feчушка). При трёх потоках долю оборота ограничивает тот же баланс с купным ломом и фактор шлама SF ≤ 1,8 (модуль 8).</div>`;
+<div class="w-outs">${out("rlMin","Мин. доля оборота fmin","%")}${out("rlF","Макс. доля оборота fmax","%")}<div class="w-out"><div class="l">Оценка</div><div style="margin-top:7px" id="rlB">—</div></div></div>
+<div class="w-note">Двухпотоковая модель: Feчушка + f·(Feоборот − Feчушка) ≤ Feцель. Полоса показывает пример на границе допустимой доли (не рекомендацию состава). При трёх потоках долю оборота ограничивает тот же баланс с купным ломом и фактор шлама SF ≤ 1,8 (модуль 8).</div>`;
 const calc=()=>{const T=parseFloat($("#rlT",root).value),V=parseFloat($("#rlV",root).value),R=parseFloat($("#rlR",root).value);
 setWS({rlT:T,rlV:V,rlR:R});
-if(!(T>0&&V>=0&&R>0)){$("#rlB",root).innerHTML=`<span class="badge b-warn">проверьте ввод</span>`;setOut(root,"rlF","—","%");$("#rlBar",root).innerHTML="";$("#rlLeg",root).innerHTML="";return;}
-if(R<=V){if(T<V){setOut(root,"rlF","—","%");$("#rlB",root).innerHTML=`<span class="badge b-warn">цель ниже Fe чушки · максимумом оборота не исправить — нужен расчёт разбавления (модуль 8)</span>`;$("#rlBar",root).innerHTML="";$("#rlLeg",root).innerHTML="";return;}setOut(root,"rlF","—","%");$("#rlB",root).innerHTML=`<span class="badge b-info">Fe оборота не выше чушки · лимит по Fe неактивен</span>`;$("#rlBar",root).innerHTML="";$("#rlLeg",root).innerHTML="";return;}
-if(T<=V){setOut(root,"rlF","0","%");$("#rlB",root).innerHTML=`<span class="badge b-bad">цель не выше Fe чушки · оборот с Fe выше цели не добавлять</span>`;$("#rlBar",root).innerHTML=`<div class="eseg" style="width:100%;background:var(--ok)"></div>`;$("#rlLeg",root).innerHTML=`<span><i style="background:var(--ok)"></i>чушка 100 %</span>`;return;}
-const f=Math.min((T-V)/(R-V)*100,100);
-setOut(root,"rlF",fmt(f,1),"%");
+const clear=(cls,msg)=>{setOut(root,"rlMin","—","%");setOut(root,"rlF","—","%");$("#rlB",root).innerHTML=`<span class="badge ${cls}">${msg}</span>`;$("#rlBar",root).innerHTML="";$("#rlLeg",root).innerHTML="";};
+if(!(T>0&&V>=0&&R>0)){clear("b-warn","проверьте ввод");return;}
+if(Math.min(V,R)>T){clear("b-bad","оба потока выше цели Fe · допустимой доли нет");return;}
+let lo=0,hi=100;
+if(R>V)hi=Math.min(100,(T-V)/(R-V)*100);
+if(R<V)lo=Math.max(0,(T-V)/(R-V)*100);
+setOut(root,"rlMin",fmt(lo,1),"%");setOut(root,"rlF",fmt(hi,1),"%");
+const f=lo>0?lo:hi;
 $("#rlBar",root).innerHTML=`<div class="eseg" style="width:${f.toFixed(1)}%;background:var(--warn)"></div><div class="eseg" style="width:${(100-f).toFixed(1)}%;background:var(--ok)"></div>`;
-$("#rlLeg",root).innerHTML=`<span><i style="background:var(--warn)"></i>оборот до ${fmt(f,1)} %</span><span><i style="background:var(--ok)"></i>чушка от ${fmt(100-f,1)} %</span>`;
-let b=f>=100?["b-good","ограничение по Fe не активно · проверьте Mg/Si окна и SF"]:f>=50?["b-info","доля оборота до половины массы · пересчёт при смене чушки"]:["b-warn","низкая доля оборота · основную массу даёт чушка/лом с низким Fe"];
+$("#rlLeg",root).innerHTML=`<span>Пример:</span><span><i style="background:var(--warn)"></i>оборот ${fmt(f,1)} %</span><span><i style="background:var(--ok)"></i>чушка ${fmt(100-f,1)} %</span>`;
+let b=lo===0&&hi===100?["b-good","ограничение по Fe не активно · проверьте Mg/Si окна и SF"]:lo>0?["b-info","допустима доля оборота от "+fmt(lo,1)+" % · проверьте остальные элементы"]:["b-info","допустима доля оборота до "+fmt(hi,1)+" % · пересчёт при смене состава"];
 $("#rlB",root).innerHTML=`<span class="badge ${b[0]}">${b[1]}</span>`;};
 $$("[data-rfe]",root).forEach(b=>b.addEventListener("click",()=>{$("#rlT",root).value=b.dataset.rfe;calc();}));
 $$("input",root).forEach(i=>i.addEventListener("input",calc));calc();},
@@ -2565,7 +2567,7 @@ if(!(H>=0&&mn>=0)){$("#hdB",root).innerHTML=`<span class="badge b-warn">пров
 const lim=cls==="resp"?0.10:0.12;
 setOut(root,"hdLim",fmt(lim,2),"мл/100 г");
 let b;
-if(H<=lim)b=["b-good","проба в ориентире · серию можно вести, время выдержки в журнале"];
+if(H<lim)b=["b-good","проба в ориентире · серию можно вести, время выдержки в журнале"];
 else if(H<=0.15)b=["b-warn","выше строгого ориентира, в диапазоне HPDC · повторная дегазация и проба по техкарте"];
 else b=["b-bad","водород выше ориентира · дегазация и повторная проба обязательны"];
 if(b[0]==="b-good"&&mn>=60)b=["b-warn","проба в норме, но выдержка после дегазации длинная (≥60 мин) · повторите пробу перед серией"];
