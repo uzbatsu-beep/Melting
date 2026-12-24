@@ -253,5 +253,26 @@ t("plan current glossary 60", planCurrent.includes("из 60"));
 t("plan current catalog limit 18", planCurrent.includes("Каталог дефектов (18)"));
 t("plan current figures 16", planCurrent.includes("Рисунки (16)"));
 
+
+// ILL-04. Те же функции, которые вызывают рисунки и виджеты пособия.
+{
+  const start = main.indexOf("const ILL=(()=>{");
+  const end = main.indexOf("const FIGS={", start);
+  const ill = vm.runInNewContext(main.slice(start, end) + "\nILL");
+  const first = ill.stage(), second = ill.stage();
+  const ids = s => [...s.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  const check = (condition, message) => t(message, condition);
+  check(!/NaN|undefined|Infinity/.test(first) && first.includes('role="img"'), "ILL-04 · роль и конечные координаты");
+  check(ids(first).length > 0 && ids(first).every(id => !ids(second).includes(id)), "ILL-04 · независимые SVG для урока и печати");
+
+  const frames = [0,1,2].map(t => ill.mlDraw({t,tags:true}));
+  check(frames[0].includes("data-bubble") && frames[1].includes("data-inclusion"), "ML11 · пузырьки и включения");
+  check(frames[2].includes("поверхност"), "ML11 · последняя фаза");
+  check(ill.densityIndex(2.68,2.68) === 0 && Math.abs(ill.densityIndex(2.68,2.60)-100*8/268) < 1e-9, "ML12 · DI в процентах");
+  check([0,-1,Infinity,NaN].every(x => ill.densityIndex(x,2) === null && ill.densityIndex(2,x) === null), "ML12 · некорректная плотность");
+  const mg = [...ill.magnesiumChart().matchAll(/data-mg="([^"]+)"/g)].map(m => Number(m[1]));
+  check(mg.length === 12 && mg.indexOf(Math.min(...mg)) === 8 && mg.slice(8).join() === "0.17,0.19,0.22,0.25", "ML16 · минимум и три роста");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

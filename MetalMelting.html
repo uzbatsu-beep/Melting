@@ -390,6 +390,111 @@ body.print-all #printAllHost{display:block!important}
 .fig .ac{stroke:#9a5a00}.fig .gd{stroke:#0e7c46}.fig .wn{stroke:#96600a}.fig .bd{stroke:#c22736}.fig .cy{stroke:#0075ad}.fig .mg{stroke:#c2255c}.fig .bl{stroke:#2f5fd0}.fig .vi{stroke:#7c3aed}.fig .lm{stroke:#5c8a00}
 }
 
+/* ILL-04. Прокрутка и масштаб ограничены самим рисунком. */
+.figwrap.iFrame{padding:0;min-width:0;background:var(--s1);font:400 1rem/1.5 var(--txt);color:var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body.light .figwrap.iFrame{background:var(--s1)}
+.iFrame .iBar,.iFrame .iTools,.iFrame .playerTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.iFrame .iBar{padding:8px 14px;border-bottom:1px solid var(--line);color:var(--ink)}
+.iFrame .iBar strong{font:700 1.125rem/1.4 var(--txt)}
+.iFrame .iTools{gap:4px}
+.iFrame button{min-height:44px;min-width:44px;padding:8px 10px;border:1px solid var(--dim);border-radius:8px;color:var(--ink);background:var(--s1);font:700 .89rem/1.25 var(--txt);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.iFrame .iTools button:not([data-scale="0"]){font-size:1.2rem}
+.iFrame button:hover,.iFrame button:focus-visible{border-color:var(--info);color:var(--info)}
+.iFrame button[aria-disabled=true]{color:var(--dim);border-color:var(--line);cursor:default}
+.iFrame :focus{outline:2px solid var(--info);outline-offset:2px}
+.iFrame .iView{max-width:100%;overflow:auto;overscroll-behavior-x:contain;outline-offset:-3px;background:var(--s1);border-radius:6px}
+.iFrame .iArt{margin:auto;min-width:0}
+.iFrame .figcap{margin:0;padding:12px 16px;font:400 .94rem/1.52 var(--txt);text-align:left;color:var(--body);border-top:1px solid var(--line)}
+.iFrame .figcap b{color:var(--ink)}
+.figwrap.iNew{--page:#0a0d12;--s1:#10151d;--s2:#161d28;--s3:#1f2936;--ink:#ece7dd;--body:#c7ccd6;--dim:#a1aec2;--line:#354153;--grid:#212b39;--edge:#97a9c1;--accent:#65dec7;--wash:#183831;--info:#4fb3ff;--cyan:#38c8ff;--warn:#ffb02e;--bad:#ff6677;--ok:#41d98d;--violet:#c07bff;--al:#334859;--backMetal:#1d3448;--highMetal:#46627a;--lowMetal:#233445;--hole:#0a0d12;--liquid:#532f14;--glow:#764119;--air:#152a38;--accentFG:#102322;--guide:#7589a4;--shadow:none;color-scheme:dark}
+body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--ink:#1a1d24;--body:#39404d;--dim:#53616c;--line:#cad4d5;--grid:#edf1f0;--edge:#4d6270;--accent:#07685e;--wash:#e0f1eb;--info:#0b60af;--cyan:#006789;--warn:#905000;--bad:#b92938;--ok:#0e7044;--violet:#6e3bc2;--al:#d6e4ea;--backMetal:#ecf3f5;--highMetal:#f3f8fa;--lowMetal:#b5cbd6;--hole:#233645;--liquid:#ffe5bd;--glow:#ffd085;--air:#f2f9fd;--accentFG:white;--guide:#536575;--shadow:0 3px 14px #18323e05;color-scheme:light}
+.iFrame.iNew .iArt{min-width:min(100%,620px)}
+.iFrame.iNew:not([data-ill="ML11"]) .iArt{min-width:calc(41rem * var(--iScale,1))}
+.iNew svg.ill{width:100%;height:auto;display:block;font:400 16px var(--txt);color:var(--ink)}
+.iNew .ill text{font-family:var(--txt);letter-spacing:0}
+.iNew .iQuestion{padding:12px 16px;font:400 1rem/1.5 var(--txt);color:var(--body);margin:0}
+.iNew .iLive{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0 12px 12px;align-items:start}
+.iNew .iBoard,.iNew .iControls{min-width:0}
+.iNew .iLegend{display:flex;align-items:center;flex-wrap:wrap;gap:7px 16px;margin:8px 0;padding:6px 4px;font-size:.9rem}
+.iNew .key{display:inline-flex;align-items:center;gap:6px}
+.iNew .key svg,.iNew button svg{flex:none}
+.iNew .iSummary{background:var(--s2);border-left:3px solid var(--accent);border-radius:4px;padding:12px 14px}
+.iNew .iSummary strong{font:700 1rem/1.45 var(--txt);color:var(--ink)}
+.iNew .iControls{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.iNew .panel{border:1px solid var(--line);border-radius:10px;min-width:0;padding:14px}
+.iNew .panel h3{margin:0 0 10px;font:700 1.025rem/1.4 var(--txt);color:var(--ink)}
+.iNew .panel p,.iNew .iSummary p,.iNew .iLegend p{color:var(--body);font:400 .94rem/1.55 var(--txt);margin:6px 0 0}
+.iNew .panel p.sub{font-size:.875rem;color:var(--dim);border:none;letter-spacing:normal;padding:0;text-transform:none}
+.iNew .panel hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.iNew .seg,.iNew .flat,.iNew .actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.iNew .seg button,.iNew .flat button,.iNew .actions button{flex:1 0 auto;padding:7px 9px}
+.iNew button[aria-pressed=true]{color:var(--accent);background:var(--wash);border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.iNew button.hot{color:var(--accentFG);background:var(--accent);border-color:var(--accent)}
+.iNew .check{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;font-size:.92rem}
+.iNew .check input{width:20px;height:20px;flex-shrink:0;accent-color:var(--accent)}
+.iNew .inset{max-width:345px;margin:10px auto}
+.iNew .rowVal{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:7px 0;font-size:.94rem}
+.iNew fieldset{margin:0;padding:0;border:0;min-width:0}
+.iNew legend{font-weight:700;font-size:.94rem}
+.iNew .selects{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.iNew .selects label{flex:1;font-size:.9rem}
+.iNew select,.iNew .inputs input{width:100%;min-width:0;min-height:44px;margin:3px 0;background:var(--s1);border:1px solid var(--edge);border-radius:6px;padding:6px;font:400 1rem var(--txt);color:var(--ink)}
+.iNew .result{border-radius:8px;background:var(--wash);color:var(--accent);padding:10px 12px;margin:6px 0 12px;font-size:.94rem}
+.iNew .result b{display:block;font-size:1.36rem}
+.iNew .result.error{background:var(--s2);color:var(--bad)}
+.iNew .inputs{display:grid;grid-template-columns:40px repeat(2,minmax(0,1fr));gap:4px 8px;align-items:center;font-size:.9rem}
+.iNew .inputs b{text-align:center}
+.iNew .inputs input[aria-invalid=true]{border:2px solid var(--bad)}
+.iNew [data-ui="presets"]{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.iNew .iPlayer:not(:empty){border-top:1px solid var(--line);padding:10px 4px}
+.iNew .playerTop{font-size:.91rem}
+.iNew .seek{display:block;width:100%;height:34px;accent-color:var(--accent)}
+.iNew button.phase{width:100%;gap:12px;justify-content:start;text-align:left;margin:3px 0}
+.iNew details{margin:4px 14px 12px;font-size:.925rem}
+.iNew summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--accent);font-weight:700}
+.iNew .tableFrame{max-width:100%;overflow:auto;margin-top:8px}
+.iNew table{width:100%;min-width:0;border-collapse:collapse;font:400 .9rem/1.4 var(--txt);color:var(--ink)}
+.iNew th,.iNew td,.iNew caption{padding:7px;text-align:left;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:normal}
+.iNew th,.iNew caption{background:var(--s2);font-weight:700}
+.iNew .iPrint{display:none}
+.iNew input.seek[type=range]{height:38px;background:linear-gradient(var(--accent),var(--accent)) center/100% 5px no-repeat}
+.iNew input.seek[type=range]::-webkit-slider-thumb{border-color:var(--accent);background:var(--s1);box-shadow:none}
+.iNew input.seek[type=range]::-moz-range-thumb{border-color:var(--accent);background:var(--s1)}
+.iNew .iLegend,.iNew .key,.iNew .seg,.iNew .actions,.iNew .flat,.iNew .phase,.iNew .selects,.iNew .check,.iFrame .iTools{gap:0}
+.iNew .key{margin:3px 14px 3px 0}
+.iNew .key svg,.iNew .check input,.iNew .phase span{margin-right:7px}
+.iNew .seg,.iNew .actions,.iNew .flat,.iNew .selects{margin:5px -3px}
+.iNew .seg button,.iNew .actions button,.iNew .flat button,.iNew .selects label{margin:3px}
+.iFrame .iTools button+button{margin-left:4px}
+.iNew .phase span{flex:none}
+.iNew .iControls .inputs b{color:var(--ink)}
+@media (max-width:540px){
+ .iFrame .iBar{padding:8px}
+ .iFrame .figcap,.iNew .iQuestion{padding:10px}
+ .iNew .iLive{padding:0 4px 6px}
+ .iNew .panel{padding:9px}
+ .iNew .seg button,.iNew .actions button{padding:7px 6px}
+ .iNew .iSummary{padding:10px}
+}
+@media print{
+ .iFrame .iTools,.iFrame details,.iFrame .iQuestion{display:none!important}
+ .iFrame .iArt,.iFrame .iView{width:100%!important;min-width:0!important;overflow:visible!important;max-height:none!important}
+ .iFrame .iBar,.iFrame .figcap{padding:6px 9px}
+ .iFrame .iBar strong{font-size:11pt}
+ .iFrame .figcap,.iNew .iPrint,.iNew .iPrint p,.iNew .iPrint th,.iNew .iPrint td,.iNew .iPrint caption{font:400 9.5pt/1.38 var(--txt);color:#111}
+ .iNew .iPrint:not(:empty){display:block;padding:8px}
+ .iNew.has-print .iLive{display:none!important}
+ .iNew .iPrintArt,.iNew .iPrint .tableFrame{break-inside:avoid}
+ .iNew .iPrintArt svg.ill{max-height:102mm;margin:auto}
+ .iNew .iLimit{margin-top:7px}
+ .iNew .iPrint .iSequence{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .iNew .iPrint .iSequence svg.ill{max-height:60mm}
+ .iNew .iPrint p{margin:4px 0}
+ .iNew .iPrint .iLegend{font-size:9pt;margin:0}
+ .iNew .iPrint .tableFrame{overflow:visible}
+ .iNew .iPrint th,.iNew .iPrint td,.iNew .iPrint caption{padding:4px}
+ body .figwrap.iNew,body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--ink:#1a1d24;--body:#39404d;--dim:#53616c;--line:#cad4d5;--grid:#edf1f0;--edge:#4d6270;--accent:#07685e;--wash:#e0f1eb;--info:#0b60af;--cyan:#006789;--warn:#905000;--bad:#b92938;--ok:#0e7044;--violet:#6e3bc2;--al:#d6e4ea;--backMetal:#ecf3f5;--highMetal:#f3f8fa;--lowMetal:#b5cbd6;--hole:#233645;--liquid:#ffe5bd;--glow:#ffd085;--air:#f2f9fd;--accentFG:white;--guide:#536575;--shadow:0 3px 14px #18323e05;color-scheme:light}
+}
 </style>
 </head>
 <body data-part="1">
@@ -453,6 +558,375 @@ const ARL=(x,y,c="fA")=>`<path d="M${x},${y} l9,-4.5 v9 z" class="${c}"/>`;
 const ARD=(x,y,c="fA")=>`<path d="M${x},${y} l-4.5,-9 h9 z" class="${c}"/>`;
 const ARU=(x,y,c="fA")=>`<path d="M${x},${y} l-4.5,9 h9 z" class="${c}"/>`;
 /* ---------- figures ---------- */
+/* ILL-04 · ML11 · автономная схема и управление масштабом */
+const ILL=(()=>{
+const fmt=(n,d=2)=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:d,useGrouping:false});
+const num=n=>Math.round(n*100)/100,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),lerp=(a,b,u)=>a+(b-a)*u;
+const series=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const marks={plus:'M12 5V19M5 12H19',minus:'M5 12H19',next:'M4 12H20M14 6L20 12 14 18',prev:'M20 12H4M10 6L4 12 10 18',moon:'M20 14A9 9 0 0 1 10 4 9 9 0 1 0 20 14Z',sun:'M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12',mono:'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M12 3V21M13 7H19M13 12H21M13 17H19',print:'M6 9V3H18V9M6 17H3V9H21V17H18M6 14H18V21H6ZM17 11.5H18',pause:'M8 5V19M16 5V19',play:'M6 4L19 12 6 20Z',reset:'M4 11A8 8 0 1 1 6 18M4 5V11H10'};
+function icon(k){return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+marks[k]+'"/></svg>'}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let uid=0;
+const st={ML11:{t:0,tags:true}};
+function col(k){return !k||k==='none'?'none':k.startsWith('url')||k.startsWith('#')||k==='currentColor'?k:'var(--'+k+')'}
+const attrs=(co,sw,fill='none',extra='')=>' fill="'+col(fill)+'" stroke="'+col(co)+'" stroke-width="'+sw+'" '+extra;
+const line=(x,y,u,v,co='edge',sw=1.5,d='',extra='')=>'<line x1="'+num(x)+'" y1="'+num(y)+'" x2="'+num(u)+'" y2="'+num(v)+'"'+attrs(co,sw,'none',(d?'stroke-dasharray="'+d+'" ':'')+extra)+'/>';
+const path=(d,co='edge',sw=1.5,fill='none',extra='')=>'<path d="'+d+'"'+attrs(co,sw,fill,extra)+'/>';
+const rect=(x,y,w,h,fill='none',co='none',sw=1.5,r=0,extra='')=>'<rect x="'+num(x)+'" y="'+num(y)+'" width="'+num(Math.max(0,w))+'" height="'+num(Math.max(0,h))+'" rx="'+r+'"'+attrs(co,sw,fill,extra)+'/>';
+const dot=(x,y,r,fill,co='none',sw=1.5,extra='')=>'<circle cx="'+num(x)+'" cy="'+num(y)+'" r="'+num(r)+'"'+attrs(co,sw,fill,extra)+'/>';
+const oval=(x,y,rx,ry,fill,co='none',sw=1.5)=>'<ellipse cx="'+num(x)+'" cy="'+num(y)+'" rx="'+rx+'" ry="'+ry+'"'+attrs(co,sw,fill)+'/>';
+const poly=(pts,f,co='edge',sw=1.5,extra='')=>path('M'+pts.map(a=>a.map(num).join(' ')).join('L')+'Z',co,sw,f,extra);
+const txt=(x,y,msg,co='ink',size=17,b=0,a='middle',extra='')=>'<text x="'+num(x)+'" y="'+num(y)+'" fill="'+col(co)+'" font-size="'+size+'" text-anchor="'+a+'" font-weight="'+(b?700:400)+'" '+extra+'>'+esc(msg)+'</text>';
+const group=(tr,s,extra='')=>'<g transform="'+tr+'" '+extra+'>'+s+'</g>';
+function arrow(x,y,X,Y,co='info',sw=2.5,len=10,open=false,d=''){
+ const l=Math.hypot(X-x,Y-y),u=(X-x)/l,v=(Y-y)/l,a=X-len*u,b=Y-len*v;
+ const pts=[[a-len*.41*v,b+len*.41*u],[X,Y],[a+len*.41*v,b-len*.41*u]];
+ return line(x,y,open?X:a+u,open?Y:b+v,co,sw,d)+(open?path('M'+pts.map(p=>p.join(' ')).join('L'),co,sw):poly(pts,co,'none'));
+}
+function lead(x,y,X,Y,end,co='edge'){
+ return path('M'+x+' '+y+' L'+X+' '+Y+' H'+end,co,1.5)+dot(x,y,2.7,co);
+}
+function dim(x1,x2,y,t,yn=1){
+ const xm=(x1+x2)/2,tw=t.length*8.9+18;
+ return line(x1,y-9,x1,y+9)+line(x2,y-9,x2,y+9)+arrow(xm,y,x1,y,'edge',1.5,8,true)+arrow(xm,y,x2,y,'edge',1.5,8,true)+rect(xm-tw/2,y-12,tw,24,'s1')+txt(xm,y+6,t,'ink',17,1);
+}
+function badge(x,y,t,k='accent',w=40,h=28,sz=17,shape=0){
+ let bg=shape===2?poly([[x-w/2-3,y],[x-w/2+6,y-h/2],[x+w/2-6,y-h/2],[x+w/2+3,y],[x+w/2-6,y+h/2],[x-w/2+6,y+h/2]],'s1',k,2):rect(x-w/2,y-h/2,w,h,'s1',k,2,shape===1?3:h/2);
+ return bg+txt(x,y+sz*.34,t,k,sz,1);
+}
+function makeDefs(prefix){
+ const h1=path('M-2 2L2 -2M0 8L8 0M6 10L10 6','edge',1),h2=path('M0 0L10 10M-7 0L3 10M3 0L13 10','edge',1);
+ let s=[['al',8,h1],['steel',10,h2],['poly',8,dot(4,4,1.3,'edge')],['brick',18,path('M0 0H18M0 9H18M3 0V9M12 9V18','edge',1.2)],['hatch',6,path('M0 6L6 0','warn',1.6)],['grid',24,path('M0 24V0H24','grid',1.1)]].map(([n,z,d])=>'<pattern patternUnits="userSpaceOnUse" id="'+prefix+n+'" width="'+z+'" height="'+z+'">'+d+'</pattern>').join('');
+ for(const [n,f,t] of [['tube','highMetal','lowMetal'],['bath','glow','liquid'],['part','al','backMetal']])s+='<linearGradient id="'+prefix+n+'" x2="0%" y2="100%"><stop stop-color="'+col(f)+'"/><stop offset="1" stop-color="'+col(t)+'"/></linearGradient>';
+ return '<defs>'+s+'</defs>'
+}
+function svg(w,h,title,fn,showGrid=false){
+ const id='ML11-'+(++uid)+'-',paint=n=>'url(#'+id+n+')';
+ return '<svg class="ill" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(title)+'" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"><title>'+esc(title)+'</title>'+makeDefs(id)+(showGrid?rect(0,0,w,h,paint('grid')):'')+fn(paint,id)+'</svg>';
+}
+function key(text,figure){return '<span class="key"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true">'+figure+'</svg>'+text+'</span>'}
+function panel(title,body){return '<div class="panel"><h3>'+title+'</h3>'+body+'</div>'}
+function check(id,label,on){return '<label class="controlsRow check"><input data-ui="'+id+'" type="checkbox" '+(on?'checked':'')+'>'+label+'</label>'}
+function seg(name,values,selected,label){
+ return '<div class="seg" role="group" aria-label="'+label+'">'+values.map(([id,n])=>'<button type="button" data-choice="'+name+'" data-option="'+id+'" aria-pressed="'+(String(selected)===String(id))+'">'+n+'</button>').join('')+'</div>';
+}
+const say=(head,desc)=>'<strong>'+head+'</strong><p>'+desc+'</p>';
+function rowVal(l,r){return '<div class="rowVal"><span>'+l+'</span><b>'+r+'</b></div>'}
+function table(heading,cols,rows){return '<div class="tableFrame" tabindex="0"><table><caption>'+heading+'</caption><thead><tr>'+cols.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>i?'<td>'+esc(v)+'</td>':'<th scope="row">'+esc(v)+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+const mlNames=['Выход из ротора','Подъём в расплаве','У поверхности'];
+const mlCopy=[
+ 'Газ поступает по полому валу и выходит у ротора. Кружки обозначают пузырьки. Закрашенные ромбы показывают отдельные неметаллические включения.',
+ 'При подъёме пузырьков растворённый водород переходит в газовую фазу. Часть включений может перемещаться вместе с пузырьками.',
+ 'Газ выходит через свободную поверхность. Часть включений достигает поверхности, другие остаются в расплаве. Эффективность обработки по этому виду определить нельзя.'
+];
+const mlStage=t=>t<.53?0:t<1.58?1:2;
+function mlDraw(s,compact=false){
+ const t=s.t,u=t/2,show=s.tags&&!compact;
+ const bubble=(x,y,r,id='')=>dot(x,y,r,'none','info',2.4,id)+path('M'+num(x-r*.55)+' '+num(y)+'q0 -'+num(.54*r)+' '+num(.55*r)+' -'+num(.55*r),'info',1.45);
+ const speck=(x,y,z=6)=>poly([[x,y-z],[x+z,y],[x,y+z],[x-z,y]],'ink','ink',1.3,'data-inclusion="1"');
+ return svg(800,528,'Роторная дегазация. '+mlCopy[mlStage(t)],(p,id)=>{
+ let b='';
+ // Футеровка, жидкая ванна, граница раздела.
+ const wall='M103 130H152L181 425Q183 438 203 438H597Q617 438 619 425L648 130H697L664 450Q661 484 622 484H178Q139 484 136 450Z';
+ b+=path(wall,'edge',2,'backMetal')+path(wall,'edge',1.8,p('brick'));
+ b+=path('M158 193L181 425Q183 438 203 438H597Q617 438 619 425L642 193Z','warn',1.8,p('bath'));
+ b+=path('M158 193Q183 189 208 193T258 193T308 193T358 193T408 193T458 193T508 193T558 193T608 193T642 193','warn',2.2);
+ b+=rect(96,118,63,12,'al','edge',2,3)+rect(641,118,63,12,'al','edge',2,3);
+ // Полый вал и радиальные каналы в головке
+ b+=rect(378,44,44,306,p('tube'),'edge',2.1,2)+rect(392,42,16,329,'air','info',1.6)+line(392,42,408,42,'air',3);
+ b+=rect(350,55,100,30,'s3','edge',2,5)+rect(392,53,16,34,'air','info',1.6);
+ b+=line(394,53,406,53,'air',3)+line(394,87,406,87,'air',3);
+ b+=path('M335 336H465L479 350V383L461 395H339L321 383V350Z','ink',2.2,p('tube'));
+ b+=path('M392 334V359H320V371H480V359H408V334','info',1.65,'air');
+ for(let i=0;i<5;i++){
+  const y=95+i*48+((t*132)%48);b+=arrow(400,y,400,y+18,'info',2.1,7)
+ }
+ b+=arrow(388,365,324,365,'info',2,9)+arrow(412,365,476,365,'info',2,9);
+ for(let i=0;i<9;i++){
+  const angle=i*2*Math.PI/9+t*5.7,x=400+70*Math.sin(angle);
+  if(Math.cos(angle)>0)b+=line(x-6,376,x,389,'edge',3.3);
+ }
+ b+=path('M355 305C335 265 465 265 445 305','violet',2.4);
+ b+=poly([[447,293],[445,306],[436,296]],'violet','none');
+ // Отдельная порция пузырьков движется вверх по плавным траекториям.
+ for(let dir of [-1,1]){
+  const tracks=[];
+  for(let i=0;i<9;i++){
+   const j=i%3,angle=i*1.72+(dir===1?.9:0),a=clamp((u+.023*(i%3)-.069*Math.floor(i/3))*(1.1-.071*j),0,1.08);
+   if(a<=0&&i!==0)continue;
+   const frac=clamp(a,0,1);
+   const spread=1-Math.exp(-4.3*frac);
+   const X=400+dir*(86+(32+j*36)*spread+Math.sin(angle+frac*4.2)*9*frac+(i%3)*7*(1-spread));
+   const Y=365-(172*frac**1.22)+Math.sin(angle)*9*Math.sin(Math.PI*frac);
+   const rad=4.1+(i%3)*1.1+frac*2.5;
+   tracks.push([X,Y,rad]);
+   if(a<.987)b+=bubble(X,Y,rad,'data-bubble="'+dir+'-'+i+'"');
+   else{
+     const k=clamp((a-.987)/.093,0,1);
+     if(k<.84)b+=path('M'+num(X-8)+' 192q8 -'+num(28*(1-k))+' 16 0','info',2.5);
+     b+=dot(X-6,183-19*k,1.8,'info')+dot(X+3,181-28*k,2.1,'info');
+   }
+   if((i===1&&dir===1)||(i===3&&dir===-1))b+=speck(X+dir*(rad+5),Math.max(189,Y-3),6.3);
+  }
+  const tracked=dir<0?[213,344,185,225]:[588,344,616,225], [a,b0,xx,yy]=tracked;
+  b+=path('M'+a+' '+b0+' Q'+(a+dir*20)+' 313 '+xx+' '+yy,'info',2.7);
+  b+=arrow(xx-dir*2,yy+15,xx,yy,'info',2.7,12);
+ }
+ for(let [x,y,j] of [[237,390,1],[202,301,2],[348,230,3],[557,410,4],[474,258,5],[585,304,6],[284,283,7],[510,214,8]])b+=speck(x+5*Math.sin(t*1.3+j),y+5*Math.cos(t*2+j),6.2);
+ if(show){
+  b+=txt(400,29,'Газ','info',18,1);
+  b+=lead(419,104,475,57,721)+txt(721,47,'Полый вал','ink',17,1,'end');
+  b+=lead(194,192,232,121,339)+txt(336,109,'Уровень','ink',17,1,'end');
+  b+=lead(343,382,249,418,23)+txt(23,403,'Ротор','ink',17,1,'start');
+  b+=txt(400,423,'Расплав Al','ink',18,1);
+  b+=lead(536,470,607,509,751)+txt(745,498,'Футеровка','ink',16,1,'end');
+  if(t>1.6)b+=txt(554,141,'Выход газа','info',17,1);
+ }else if(compact&&s.tags)b+=txt(400,41,'Газ','info',30,1);
+ return b;
+ },true);
+}
+function mlLegend(){return key('Газовый пузырёк',dot(13,10,7,'s1','info',2.4))+key('Включение',poly([[13,2],[21,10],[13,18],[5,10]],'ink','none'))+key('Подъём',arrow(2,18,23,3,'info'))+key('Вращение · вид сверху',path('M3 16C-1 0 25 0 22 13','violet',2.3)+poly([[16,10],[22,18],[26,9]],'violet','none'))}
+function mlText(s){return say(mlNames[mlStage(s.t)],mlCopy[mlStage(s.t)])}
+function mlControls(){return panel('Как читать разрез',check('labelML','Показывать выноски',st.ML11.tags)+'<p class="sub">Прямая линия с точкой указывает на деталь. Стрелка показывает движение. На узком экране подписи деталей вынесены под рисунок.</p>')+phasePanel('ML11')}
+// Рис. 12 и виджет RPT используют одну формулу без промежуточного округления.
+function densityIndex(a,v){
+ return Number.isFinite(a)&&Number.isFinite(v)&&a>0&&v>0?(a-v)/a*100:null;
+}
+function samples(){
+ const a=2.68,v=2.60;
+ const result=fmt(densityIndex(a,v),2);
+ return svg(716,275,'Две пробы одной плавки. Индекс плотности DI около '+result+' %. Концентрация водорода не определена.',()=>{
+   let g='';
+   [a,v].forEach((rho,i)=>{
+     const x=12+i*355;
+     g+=rect(x,10,337,183,'s2','edge',1.6,10)+txt(x+168,41,i?'Пониженное давление':'Атмосферное давление','ink',17,1);
+     g+=path('M'+(x+54)+' 65 h228 l-16 74 h-196 Z','edge',2,'al');
+     for(const [u,w,r] of [[92,89,6],[129,116,8],[159,87,5],[208,109,8],[247,85,5]])g+=dot(x+u,w,i?r*1.65:r*.65,'s1','edge',1.8);
+     g+=txt(x+168,173,'ρ = '+rho.toFixed(2).replace('.',',')+' г/см³','ink',18,1);
+   });
+   return g+txt(358,226,'DI = (ρатм − ρвак) / ρатм × 100 % ≈ '+result+' %','accent',19,1)+txt(358,256,'При равных плотностях DI = '+fmt(densityIndex(a,a))+' %','dim',17);
+ });
+}
+const magnesium=[.28,.30,.27,.32,.26,.29,.24,.20,.17,.19,.22,.25];
+function magnesiumChart(){
+ const data=magnesium,min=data.indexOf(Math.min(...data)),X=i=>80+55*i,Y=v=>259-400*v;
+ const f=v=>v.toFixed(2).replace('.',',');
+ return svg(746,352,'Учебный ряд Mg. По порядку плавок с первой по двенадцатую — '+data.map(f).join(', ')+'. Единица в журнале не задана.',()=>{
+   let g=txt(24,22,'Mg · единица не задана','ink',16,1,'start')+txt(715,22,'Учебное окно','dim',16,0,'end');
+   for(const t of [.05,.30,.55]){
+     g+=line(66,Y(t),705,Y(t),t===.30?'dim':'warn',1.8,t===.30?'2 5':'9 5')+txt(56,Y(t)+5,f(t),'ink',16,1,'end');
+   }
+   g+=path(data.map((v,i)=>(i?'L':'M')+X(i)+' '+num(Y(v))).join(''),'info',2.8);
+   data.forEach((v,i)=>{
+     const x=X(i),y=Y(v);
+     g+=dot(x,y,5,'s1','info',2.8,'data-mg="'+v+'"');
+     if(i===min)g+=dot(x,y,10,'none','ink',1.8);
+     g+=txt(x,266,i+1,'dim',16)+txt(x,297,f(v),i===min?'accent':'ink',16,1);
+   });
+   return g+txt(13,266,'№','dim',16,1,'start')+txt(13,297,'Mg','ink',16,1,'start')+
+     txt(370,334,'Минимум на плавке '+(min+1)+' · затем '+data.slice(min).map(f).join(' → '),'accent',18,1);
+ });
+}
+
+const page='ML11';
+let playing=false,anim=0,stamp=0,prefsReduced=false,reduce;
+function phaseNames(){return mlNames}
+function phaseIndex(k){return mlStage(st[k].t)}
+function phasePanel(k){
+ return panel('Этапы процесса',phaseNames(k).map((s,i)=>'<button type="button" class="phase" data-phase="'+i+'" aria-pressed="'+(phaseIndex(k)===i)+'"><span>0'+(i+1)+'</span>'+s+'</button>').join('')+'<p class="sub">Порядок событий условный. Время показа не соответствует времени процесса.</p>');
+}
+function player(){
+ const k=page;
+ let max=phaseNames(k).length-1;
+ return '<div class="playerTop"><b data-ui="stepName"></b><span data-ui="timing"></span></div><input class="seek" type="range" min="0" max="'+max*1000+'" step="1" value="'+Math.round(st[k].t*1000)+'" aria-label="Положение во времени" data-ui="seek"><div class="actions"><button type="button" data-ui="restart">'+icon('reset')+'Сначала</button><button type="button" data-ui="back">'+icon('prev')+'Назад</button><button type="button" data-ui="play" class="hot"></button><button type="button" data-ui="forward">Далее'+icon('next')+'</button></div>'+check('still','Только по кадрам',prefsReduced||reduce.matches)
+}
+function updatePlayer(){
+ if(!root||!$('seek'))return;
+ if($('still'))$('still').disabled=reduce.matches;
+ const k=page,max=phaseNames(k).length-1,index=phaseIndex(k),s=st[k],rm=reduce.matches||prefsReduced;
+ $('seek').step=rm?'1000':'1';$('seek').value=rm?index*1000:Math.round(s.t*1000);$('seek').setAttribute('aria-valuetext',phaseNames(k)[index]);
+ $('back').setAttribute('aria-disabled',String(rm?index===0:s.t<.0005));$('forward').setAttribute('aria-disabled',String(rm?index===max:s.t>=max));
+ const text=playing?'Пауза':s.t===max?'Повторить':'Пуск';
+ if($('play').getAttribute('aria-label')!==text){$('play').innerHTML=icon(playing?'pause':'play')+text;$('play').setAttribute('aria-label',text)}
+ $('stepName').textContent=(index+1)+' / '+(max+1)+' · '+phaseNames(k)[index];
+ $('timing').textContent=rm?'Дискретные кадры':'Учебное время';
+ for(let b of root.querySelectorAll('[data-phase]'))b.setAttribute('aria-pressed',String(Number(b.dataset.phase)===index));
+}
+function stop(){playing=false;if(anim)cancelAnimationFrame(anim);anim=0;stamp=0}
+function setTime(t){stop();st[page].t=clamp(t,0,phaseNames(page).length-1);redraw()}
+function togglePlay(){
+ const k=page,max=phaseNames(k).length-1;
+ if(playing){stop();updatePlayer();return}
+ if(st[k].t>=max)st[k].t=0;
+ playing=true;stamp=performance.now();updatePlayer();
+ function tick(now){
+   if(!playing||!root||!root.isConnected)return;
+   const rm=reduce.matches||prefsReduced,delta=Math.max(0,now-stamp);
+   if(delta>=(rm?2050:32)){
+    const s=st[k];s.t=clamp(rm?phaseIndex(k)+1:s.t+Math.min(delta,180)/3050,0,max);
+    stamp=now;if(s.t===max)playing=false;
+    redraw();
+   }
+   if(playing)anim=requestAnimationFrame(tick);
+ }
+ anim=requestAnimationFrame(tick)
+}
+function stepper(k,dir){
+ const t=(prefsReduced||reduce.matches)?phaseIndex(k):st[k].t;
+ setTime(dir>0?Math.floor(t+.0001)+1:Math.ceil(t-.0001)-1);
+}
+function describeTable(){return table('Три опорные фазы',['Фаза','Что видно'],mlNames.map((x,i)=>[x,mlCopy[i]]));}
+// Состояние схемы живёт дольше раздела. Узлы и слушатели принадлежат только текущему виду.
+let root=null,watch=null,instance=0,zoom=1;
+const $=key=>root.querySelector('[data-ui="'+key+'"]');
+const code=n=>'ML'+String(n).padStart(2,'0');
+const label=n=>'Рис. '+n;
+const reference=11;
+const captions={"11": "Роторная дегазация расплава", "12": "Две пробы и индекс плотности DI", "16": "Значения Mg по плавкам"};
+const basis="M10 · роторная дегазация. У исходных выносок есть наконечники, похожие на указатели движения. В образце направление переноса показано отдельно от названий деталей.";
+const note="Проследите путь пузырька от ротора до поверхности расплава.";
+const stage=()=>mlDraw(st.ML11);
+
+function block(b){
+ const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
+ const name=captions[n],cap=esc(b.cap);
+ const title=name?label(n)+' · '+name:label(n);
+ const scale='<div class="iTools" role="group" aria-label="Масштаб рисунка '+n+'">'+
+   '<button type="button" data-scale="-1" aria-label="Уменьшить рисунок '+n+'" aria-disabled="true">−</button>'+
+   '<button type="button" data-scale="0">Вписать</button>'+
+   '<button type="button" data-scale="1" aria-label="Увеличить рисунок '+n+'">+</button></div>';
+ // В печатной копии и статье могут одновременно встретиться одни и те же SVG.
+ const drawing=FIGS[n]().replace(/\bid="([^"]+)"/g,'id="'+local+'-$1"').replace(/url\(#([^)]+)\)/g,'url(#'+local+'-$1)');
+ const inside='<div class="iView" tabindex="0" role="region" aria-label="Рисунок '+n+'. Прокрутка стрелками">'+
+   '<div class="iArt"'+(name?'':' role="img" aria-labelledby="'+local+'-caption"')+'>'+drawing+'</div></div>';
+ const head='<div class="iBar"><strong>'+title+'</strong>'+scale+'</div>';
+ return '<div class="blk figwrap iFrame'+(name?' iNew':'')+'" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
+   head+(active?'<p class="iQuestion">'+note+'</p><div class="iLive"><div class="iBoard">'+inside+
+   '<div class="iLegend"></div><div class="iPlayer"></div><div class="iSummary" id="'+local+'-desc"></div></div>'+
+   '<div class="iControls"></div></div><details><summary>Пояснение и исходные данные</summary><p>'+basis+'</p>'+describeTable()+'</details><div class="iPrint"></div>':inside)+
+   '<div id="'+local+'-caption" class="figcap"><b>'+label(n)+'.</b> '+cap+'</div></div>';
+}
+function redraw(){
+ if(!root||!root.isConnected)return;
+ const viewport=root.querySelector('.iView'),art=viewport.firstElementChild;
+ const w=viewport.parentElement.clientWidth||800,compact=w<706;
+ const state=st.ML11;
+ art.innerHTML=mlDraw(state,compact);
+ const drawing=art.firstElementChild,desc=root.querySelector('.iSummary');
+ drawing.setAttribute('aria-describedby',desc.id);
+ const width=+drawing.getAttribute('width');
+ const target=Math.max(14,.875*parseFloat(getComputedStyle(document.documentElement).fontSize||'16'));
+ const fit=Math.min(w,compact?w:w);
+ art.style.width=Math.round(fit*zoom)+'px';
+ viewport.style.maxHeight=zoom===1?'none':'75vh';
+ const minSize=Math.min(21,Math.ceil(target*width/fit*10)/10);
+ for(const t of drawing.querySelectorAll('text'))if(+t.getAttribute('font-size')<minSize)t.style.fontSize=minSize+'px';
+ const legend=root.querySelector('.iLegend'),keys=mlLegend()+(compact&&state.tags?'<p>Газ идёт вниз по полому валу, затем в стороны через ротор. Ванна показана в разрезе.</p>':'');
+ if(legend.innerHTML!==keys)legend.innerHTML=keys;
+ const summary=mlText(state);
+ if(desc.innerHTML!==summary)desc.innerHTML=summary;
+ updatePlayer();
+}
+function renderPanel(focusSelector){
+ const controls=root.querySelector('.iControls');
+ controls.innerHTML=mlControls();
+ if(focusSelector){
+   const b=controls.querySelector(focusSelector);
+   if(b)b.focus({preventScroll:true});
+ }
+}
+function resize(frame,delta){
+ const viewport=frame.querySelector('.iView'),art=viewport.firstElementChild;
+ const cx=(viewport.scrollLeft+viewport.clientWidth/2)/Math.max(1,viewport.scrollWidth);
+ const cy=(viewport.scrollTop+viewport.clientHeight/2)/Math.max(1,viewport.scrollHeight);
+ const z=delta?clamp(Number(frame.dataset.zoom||1)+delta*.5,1,5):1;
+ frame.dataset.zoom=z;
+ if(frame===root){zoom=z;redraw()}
+ else{
+   art.style.width=z*100+'%';
+   art.style.setProperty('--iScale',z);
+   viewport.style.maxHeight=z===1?'none':'75vh';
+ }
+ viewport.scrollLeft=z===1?0:cx*viewport.scrollWidth-viewport.clientWidth/2;
+ viewport.scrollTop=z===1?0:cy*viewport.scrollHeight-viewport.clientHeight/2;
+ frame.querySelector('[data-scale="-1"]').setAttribute('aria-disabled',String(z===1));
+ frame.querySelector('[data-scale="1"]').setAttribute('aria-disabled',String(z===5));
+ frame.querySelector('[data-scale="0"]').textContent=z===1?'Вписать':Math.round(z*100)+' % · Вписать';
+}
+function configure(){
+ root.addEventListener('click',ev=>{
+   const b=ev.target.closest('button');
+   if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return;
+   const d=b.dataset,s=st.ML11;
+   
+   if(d.phase!=null){setTime(+d.phase);return}
+   switch(d.ui){
+ case 'play':togglePlay();break;
+ case 'forward':stepper(page,1);break;
+ case 'back':stepper(page,-1);break;
+ case 'restart':setTime(0);break;
+   }
+ });
+ root.addEventListener('change',({target:el})=>{
+   if(el.dataset.ui==='still'){prefsReduced=el.checked;stop();redraw()}
+   if(el.dataset.ui==='labelML'){st.ML11.tags=el.checked;redraw()}
+ });
+ root.addEventListener('input',({target:el})=>{if(el.dataset.ui==='seek')setTime(el.value/1000)});
+}
+function preparePrint(){
+ stop();updatePlayer();
+ for(const target of document.querySelectorAll('[data-ill="ML11"] .iPrint')){target.innerHTML=printed();target.closest('.iFrame').classList.add('has-print')}
+}
+function printed(){
+ const s=st.ML11;
+ const art=q=>'<div class="iPrintArt">'+q+'</div>';
+ let main='';
+ const phases=mlCopy;
+ main='<div class="iSequence">'+mlNames.map((name,i)=>'<div><b>'+(i+1)+' · '+name+'</b>'+art(mlDraw({...s,t:i,tags:true},true))+'<p>'+phases[i]+'</p></div>').join('')+'</div><div class="iLegend">'+mlLegend()+'</div>';
+ return main+'<div class="iLimit">'+basis+'</div>';
+}
+let initialized=false;
+function mount(main){
+ if(!initialized){
+   initialized=true;
+   main.addEventListener('click',ev=>{
+     const b=ev.target.closest('.iTools [data-scale]');
+     if(b&&b.getAttribute('aria-disabled')!=='true')resize(b.closest('.iFrame'),Number(b.dataset.scale));
+   });
+   window.addEventListener('beforeprint',preparePrint);
+   window.addEventListener('afterprint',()=>{
+     for(const el of document.querySelectorAll('.iPrint')){el.textContent='';el.closest('.iFrame').classList.remove('has-print')}
+     redraw();
+   });
+   reduce=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+   const motion=()=>{stop();if(root){$('still').checked=reduce.matches||prefsReduced;updatePlayer()}};
+   if(reduce.addEventListener)reduce.addEventListener('change',motion);
+   else if(reduce.addListener)reduce.addListener(motion);
+   document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();updatePlayer()}});
+ }
+ stop();
+ if(watch)watch.disconnect();
+ root=main.querySelector('[data-ill="ML11"]');
+ if(!root)return;
+ zoom=1;
+ root.querySelector('.iPlayer').innerHTML=player();
+ configure();
+ renderPanel();
+ redraw();
+ if(typeof ResizeObserver==='function'){
+   const board=root.querySelector('.iBoard');
+   let width=board.clientWidth;
+   watch=new ResizeObserver(()=>{
+     if(width===board.clientWidth)return;
+     width=board.clientWidth;
+     requestAnimationFrame(()=>{if(board.isConnected)redraw()});
+   });
+   watch.observe(board);
+ }
+}
+return {block,mount,stage,samples,magnesiumChart,densityIndex,mlDraw};
+})();
+
 const FIGS={
 1:()=>{let b=T(360,22,"Безопасность у печи: паровой взрыв воды и барьеры защиты","tI tb","middle");
 b+=RC(14,42,336,162,"fN","sL",10)+T(182,66,"1 л воды в расплаве → ~1600 л пара","tB","middle");
@@ -576,28 +1050,8 @@ b+=T(600,192,"вода в расплаве = пар","tB ts","middle")+T(600,208
 b+=T(20,196,"порциями,","tG")+T(20,212,"под зеркало","tG");
 b+=T(360,262,"Загрузка «горкой» на холодную печь и сброс мокрого лома в расплав запрещены регламентом участка.","tD ts","middle");
 return S(720,278,b);},
-11:()=>{let b=T(360,22,"Дегазация ротором: пузыри уносят водород и включения вверх","tI tb","middle");
-b+=RC(150,62,420,188,"fS2","sL",10)+T(360,39,"ванна расплава","tI ts","middle");
-b+=RC(170,120,380,114,"fA",'opacity=".68"',4);
-b+=L(360,52,360,196,"ln","",2.2)+RC(340,42,40,20,"fS","sL",4)+T(360,56,"ротор","tI ts","middle");
-b+=CC(360,200,13,"fN",'stroke="var(--ink)" stroke-width="1.6"')+L(342,200,378,200,"ln","",3);
-[[326,180],[388,176],[344,162],[374,158],[332,144],[364,140],[392,146],[352,130]].forEach(([x,y])=>{b+=CC(x,y,3.2,"fC");});
-[[300,164],[418,162],[318,136],[404,134]].forEach(([x,y])=>{b+=CC(x,y,2.5,"fW");});
-b+=T(206,98,"H₂ в пузырях всплывает","tC ts","middle")+PP("M206,104 L302,126","cy",1.6,"4 3")+ARR(308,128,"fC");
-b+=T(514,98,"оксиды всплывают в съём","tW ts","middle")+PP("M514,104 L420,126","wn",1.6,"4 3")+ARL(414,128,"fW");
-b+=T(360,268,"После дегазации — отстой 5–15 мин, спокойный съём и проба H₂; время до заливки в журнале.","tD ts","middle");
-return S(720,284,b);},
-12:()=>{let b=T(360,24,"RPT: одна проба — два давления, разница плотностей = газ","tI tb","middle");
-const cup=(x,t,sub)=>{b+=RC(x,60,240,130,"fS2","sL",8)+T(x+120,82,t,"tI","middle")+T(x+120,99,sub,"tD ts","middle");b+=RC(x+40,124,160,48,"fA",'opacity=".7"',4);};
-cup(30,"Проба при атмосферном давлении","застыла так, как есть");
-cup(450,"Проба под вакуумом (~80 мбар)","поры расширяются, шапка вспучена");
-b+=PP("M490,124 Q570,106 650,124","bd",2);
-[[90,140],[140,134],[185,146]].forEach(([x,y])=>{b+=CC(x,y,4,"fN",'stroke="var(--ink)" stroke-width="1.3"');});
-[[510,144],[560,132],[612,146],[535,158],[590,156]].forEach(([x,y])=>{b+=CC(x,y,7,"fN",'stroke="var(--bad)" stroke-width="1.4"');});
-b+=T(360,214,"DI = (ρатм − ρвак) / ρатм · 100 %","tA","middle");
-b+=T(360,238,"Чем больше поры выросли под вакуумом, тем больше газа было в расплаве.","tD ts","middle");
-b+=T(360,258,"Методику и пороги приёмки задаёт модуль 4 пособия HPDC и техкарта участка.","tD ts","middle");
-return S(720,274,b);},
+11:()=>ILL.stage(),
+12:()=>ILL.samples(),
 13:()=>{let b=T(360,20,"Бифильм: сложенная оксидная плёнка открывает полость","tI tb","middle");
 b+=PP("M180,70 C260,46 340,92 360,130 C380,92 460,46 540,70","wn",3);
 b+=PP("M180,84 C260,62 340,104 360,138 C380,104 460,62 540,84","wn",2,"5 4");
@@ -634,18 +1088,7 @@ box(542,"4 · Fe-иглы / шлам","иглы β · звёзды SF","бала
   L(572,96,626,140,"mg","",2)+L(604,92,658,132,"mg","",2)+L(582,136,642,96,"mg","",1.8)+`<path d="M664,104 L670,114 L680,116 L670,122 L666,132 L660,122 L650,118 L660,114 Z" class="fM" opacity=".85"/>`);
 b+=T(360,242,"Похожие поры в отливке лечатся по-разному: механизм всегда подтверждают пробой расплава (OES, RPT/H₂).","tD ts","middle");
 return S(720,256,b);},
-16:()=>{let b=T(360,22,"Журнал плавки как SPC: Mg и температура по плавкам","tI tb","middle");
-const X=i=>90+i*52,Y=v=>196-(v-0.05)/0.50*140;
-b+=PP(`M70,${Y(0.55)} L690,${Y(0.55)}`,"bd",1.6,"5 4")+PP(`M70,${Y(0.05)} L690,${Y(0.05)}`,"bd",1.6,"5 4");
-b+=L(70,Y(0.30),690,Y(0.30),"ln","3 6")+L(70,204,690,204,"ln");
-b+=T(64,Y(0.55)+3,"верх Mg","tB ts","end")+T(64,Y(0.30)+3,"цель 0,30","tD ts","end")+T(64,Y(0.05)+3,"низ Mg","tB ts","end");
-const pts=[0.28,0.30,0.27,0.32,0.26,0.29,0.24,0.20,0.17,0.19,0.22,0.25];
-let d="M";pts.forEach((v,i)=>{d+=(i?" L":"")+X(i)+","+Y(v);b+=CC(X(i),Y(v),4,i>=6&&v<0.22?"fD":"fA")+T(X(i),218,String(i+1),"tD ts","middle");});
-b+=PP(d,"ac",2.4);
-b+=T(542,92,"дрейф вниз: угар Mg","tB ts","middle")+PP(`M542,98 L${X(8)+4},${Y(0.17)-12}`,"bd",1.5,"4 3")+ARD(X(8)+3,Y(0.17)-6,"fD");
-b+=T(376,242,"Точка плавки — температура, химия, H₂, доля вторички и потери: одна строка журнала.","tD ts","middle");
-b+=T(376,260,"Границы окна задаёт техкарта сплава; учебная шкала рисунка — только форма карты.","tD ts","middle");
-return S(720,274,b);},
+16:()=>ILL.magnesiumChart(),
 
 
 };
@@ -1527,7 +1970,7 @@ const PARTS=[
         blocks: [
           FIG(
             11,
-            "Роторная дегазация: ротор подаёт аргон или азот мелкими пузырями в толщу расплава. Водород собирается в пузырьки и уходит, а неметаллические частицы всплывают в съём, который снимают после обработки."
+            "Условный разрез ванны. Газ проходит через полый вал и ротор, пузырьки поднимаются к поверхности. Водород переходит в пузырьки. Часть неметаллических включений может всплыть вместе с ними."
           ),
           SUB("Три операции — три разных механизма"),
           TB(
@@ -1626,7 +2069,7 @@ const PARTS=[
         blocks: [
           FIG(
             12,
-            "Проба RPT (reduced pressure test): две пробы одним разливом — при атмосферном давлении и под вакуумом. Под вакуумом газовые поры растут, и разница плотностей DI показывает содержание газа в расплаве без газоанализатора."
+            "RPT сравнивает плотности двух проб одной плавки. Количество и размеры пор на схеме условны. На порообразование влияют и растворённый водород, и центры зарождения пор, в том числе оксидные плёнки. Индекс DI не определяет концентрацию H₂."
           ),
           FIG(
             13,
@@ -1641,8 +2084,8 @@ const PARTS=[
                 "после расплавления и после каждой корректировки лигатурой"
               ],
               [
-                "Водород: газоанализатор или RPT/DI",
-                "газ в расплаве, мл/100 г или индекс DI",
+                "Газоанализатор и проба RPT",
+                "газоанализатор — H₂, мл/100 г. Проба RPT — индекс плотности DI, %",
                 "после дегазации и перед большой серией заливок"
               ],
               [
@@ -1662,7 +2105,7 @@ const PARTS=[
             [
               "ρатм и ρвак — плотность проб, застывших при атмосферном давлении и под вакуумом, г/см³ · DI, % — индекс плотности"
             ],
-            "<b>Пример.</b> ρатм = 2,68; ρвак = 2,60 г/см³: DI = (2,68−2,60)/2,68·100 ≈ 3,0 % — газ в расплаве повышен, нужна повторная обработка и проба."
+            "<b>Пример.</b> ρатм = 2,68; ρвак = 2,60 г/см³: DI = (2,68−2,60)/2,68·100 ≈ 3,0 % при округлении до десятых. До округления DI ≈ 2,985 %. Сопоставьте результат с техкартой и проверьте условия отбора проб."
           ),
           WID("rpt", "Индекс плотности RPT: калькулятор пробы и расчёт по Архимеду"),
           CAL(
@@ -1886,7 +2329,7 @@ const PARTS=[
         blocks: [
           FIG(
             16,
-            "Учебная карта журнала плавки: содержание Mg по плавкам дрейфует вниз (угар при перегреве), последние точки выходят к нижней границе окна. Тренд виден раньше, чем плавка уходит в брак, — если журнал ведут по каждой плавке."
+            "Минимум Mg приходится на плавку 9. Далее следуют три повышения. Пунктиром показаны условные границы 0,05 и 0,55, точками — ориентир 0,30. В ряду нет температур. Гипотезу о перегреве проверяют по журналу плавок. Эта иллюстрация не задаёт контрольные пределы SPC."
           ),
           SUB("Что вести по каждой плавке"),
           TB(
@@ -2271,8 +2714,8 @@ const GLOSSARY=[
 ["Водород в расплаве","Растворённый газ из влаги и атмосферы печи; при кристаллизации даёт газовую пористость."],
 ["Бифильм","Сложенная двойная оксидная плёнка с трещиной: готовая полость для газа и усадки."],
 ["Оксидная плёнка","Тонкий слой Al₂O₃ на зеркале; в спокойном виде защищает, рваная — уходит в металл дефектом."],
-["RPT (проба на газ)","Reduced pressure test: пробы при атмосферном давлении и под вакуумом для оценки газа в расплаве."],
-["DI (индекс плотности)","Density index из разницы плотностей проб RPT в процентах; мера газа в расплаве."],
+["RPT (проба на газ)","Reduced pressure test. Сравнение двух проб одной плавки при атмосферном и пониженном давлениях для оценки склонности к образованию пор."],
+["DI (индекс плотности)","Density index. Относительная разность плотностей проб RPT в процентах. Зависит от газосодержания и центров зарождения пор."],
 ["Ликвидус","Температура полного расплавления сплава: выше неё металл полностью жидкий."],
 ["Солидус","Температура начала плавления сплава: ниже неё металл полностью твёрдый."],
 ["Перегрев расплава","Держание металла выше рабочего окна сплава: ускоряет окисление, угар Mg и газ."],
@@ -2581,12 +3024,13 @@ root.innerHTML=`<div class="w-grid">${field("Плотность пробы пр�
 <div class="w-grid" style="margin-top:10px">${field("Масса пробы на воздухе","г",`type="number" id="arAir" step="0.1" min="1" value="${av("arAir",100)}"`)}${field("Масса пробы в воде","г",`type="number" id="arWat" step="0.1" min="0.1" value="${av("arWat",61.5)}"`)}</div>
 <div class="w-actions" style="margin-top:10px;align-items:center"><span class="w-txt" id="arRes" style="font-family:var(--mono);color:var(--acc);font-weight:700">ρ = — г/см³</span><button type="button" class="mini-btn" id="arToA">Вставить в ρатм</button><button type="button" class="mini-btn" id="arToV">Вставить в ρвак</button></div>
 </details>
-<div class="w-note">DI = (ρатм − ρвак)/ρатм·100 %. Метод Архимеда: ρ = m возд / (m возд − m вода). Шкала виджета (&lt;1 % — низкий газ; 1–3 % — повышенный; &gt;3 % — высокий) учебная: порог приёмки задаёт техкарта участка и пособие HPDC.</div>`;
+<div class="w-note">DI = (ρатм − ρвак)/ρатм·100 %. Метод Архимеда: ρ = m возд / (m возд − m вода). Учебные интервалы DI сравниваются до округления. Для определения концентрации водорода требуется отдельное измерение. Критерии приёмки задаёт техкарта участка.</div>`;
 const calc=()=>{const a=parseFloat($("#rpA",root).value),v=parseFloat($("#rpV",root).value);
 setWS({rpA:a,rpV:v});
-if(!(a>0&&v>0)){$("#rpB",root).innerHTML=`<span class="badge b-warn">проверьте плотности проб</span>`;setOut(root,"rpDi","—","%");return;}
-const di=(a-v)/a*100;setOut(root,"rpDi",fmt(di,1),"%");
-let b;if(di<0)b=["b-warn","вакуумная проба плотнее атмосферной · проверьте метод и взвешивание"];else if(di<1)b=["b-good","низкий газ по учебной шкале (<1 %)"];else if(di<=3)b=["b-warn","повышенный газ (1–3 %) · дегазация и повторная проба по техкарте"];else b=["b-bad","высокий газ (>3 %) · в серию не выпускать, повторная обработка"];
+const di=ILL.densityIndex(a,v);
+if(di===null){$("#rpB",root).innerHTML=`<span class="badge b-warn">проверьте плотности проб</span>`;setOut(root,"rpDi","—","%");return;}
+setOut(root,"rpDi",fmt(di,1),"%");
+let b;if(di<0)b=["b-warn","вакуумная проба плотнее атмосферной · проверьте метод и взвешивание"];else if(di<1)b=["b-good","DI ниже 1 % по учебной шкале"];else if(di<=3)b=["b-warn","DI от 1 до 3 % включительно"];else b=["b-bad","DI выше 3 % по учебной шкале"];
 $("#rpB",root).innerHTML=`<span class="badge ${b[0]}">${b[1]}</span>`;};
 let arRho=null;
 const calcAr=()=>{const ma=parseFloat($("#arAir",root).value),mw=parseFloat($("#arWat",root).value);setWS({arAir:ma,arWat:mw});
@@ -2837,7 +3281,7 @@ function blockHTML(b){
 switch(b.t){
 case"p":return`<div class="blk"><p>${linkTerms(b.h)}</p></div>`;
 case"sub":return`<h3 class="sub">${b.h}</h3>`;
-case"fig":return`<div class="blk figwrap" role="img" aria-label="Рис. ${b.n}. ${b.cap.replace(/<[^>]+>/g,"")}">${FIGS[b.n]()}<div class="figcap"><b>Рис. ${b.n}.</b> ${b.cap}</div></div>`;
+case"fig":return ILL.block(b);
 case"table":return`<div class="blk tbl-wrap"><table><thead><tr>${b.head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 case"cols":return`<div class="blk cols">${b.items.map(c=>`<div class="colcard tone-${c.tone}"><h3><span class="dot"></span>${c.h}</h3><ul>${c.items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("")}</div>`;
 case"cal":{const ic={info:"i",warn:"!",danger:"✕",good:"✓",acc:"◆"}[b.tone];return`<div class="blk callout co-${b.tone}"><div class="ic">${ic}</div><div><b class="tt">${b.title}</b>${linkTerms(b.h)}</div></div>`;}
@@ -2885,6 +3329,7 @@ const prev=pid>1?PARTS[pid-2]:null,next=pid<4?PARTS[pid]:null;
 h+=`<div class="pager rv">${prev?`<a data-go="${prev.id}|" href="#p${prev.id}"><div class="dir">← Часть ${prev.id}</div><div class="pt">${prev.title}</div></a>`:"<span></span>"}${next?`<a class="next" data-go="${next.id}|" href="#p${next.id}"><div class="dir">Часть ${next.id} →</div><div class="pt">${next.title}</div></a>`:`<a class="next" data-go="1|" href="#p1"><div class="dir">К началу пособия →</div><div class="pt">Часть 1 · ${PARTS[0].title}</div></a>`}</div>`;
 h+=`<div class="colophon"><b>Melt·Al — единое учебное пособие по плавлению алюминия.</b> Версия 1.5 от 21 декабря 2026 года. Четыре части вместе покрывают безопасность и модули 0–16: от готовой чушки, купного лома и оборотного брака до печей Marconi MTX300, MTX4-5002B и Fergal RRS-20, рафинирования, контроля расплава, дефектов, техкарты и справочного аппарата. Все диапазоны — стартовые инженерные ориентиры: режим конкретной плавки подтверждают сертификатом шихты, паспортом печи, техкартой сплава и пробой расплава.<div class="w-actions" style="margin-top:10px"><button class="mini-btn" id="printAllBtn">Печать всего пособия (ч. 1–4)</button><button class="mini-btn" id="wsReset">Сбросить сохранённые значения и прогресс</button></div></div>`;
 $("#main").innerHTML=h;
+ILL.mount($("#main"));
 $$("[data-widget]").forEach(el=>{const fn=WIDGETS[el.dataset.widget];if(fn)fn($(".w-body",el));});
 let labN=0;$$(".field").forEach(f=>{const l=f.querySelector("label"),i=f.querySelector("input,select");if(l&&i&&!l.htmlFor){if(!i.id)i.id="lab"+(++labN);l.htmlFor=i.id;}});
 updQuizUI();
