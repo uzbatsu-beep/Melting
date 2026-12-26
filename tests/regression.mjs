@@ -284,6 +284,27 @@ t("plan current figures 16", planCurrent.includes("Рисунки (16)"));
     });
   }
 
+// ILL-07. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[1, ["Источник", "Зона воздействия"]], [3, ["Солидус", "Ликвидус", "Выдержка"]], [6, ["Чушка", "Покупной лом", "Оборот"]], [7, ["Стоп", "Условно", "Подтверждено"]], [8, ["Оборот 30 %", "Оборот 60 %", "Оборот 85 %"]], [9, ["Пример П-17", "Из расчёта M8"]], [10, ["Данных нет", "Есть запись"]], [14, ["Выдержка", "Перегрев"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-07 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-07 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-07 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-07 · ${n} · геометрия и пояснения`);
+    });
+  }
+for(const share of [.30,.60,.85]){
+    const {values,limit}=ill.ironG(share);
+    const analytic=(1-share)*.35+.25*share;
+    check(values.length===11 && Math.abs(limit-analytic/(1-share))<1e-10 && Math.abs(values[10]-(limit+(.4-limit)*share**10))<1e-10,'ML08 · явное решение '+share);
+  }
+  check(Math.abs(ill.ironG(.3).values[1]-.44)<1e-10,'ML08 · первый шаг при 30 %');
+  const mass=ill.heatG(300,100,100,5);
+  check(mass.cast===495 && mass.inlet===525 && mass.output===525 && ill.heatG(-1,100,100,5)===null,'ML09 · сумма статей и проверка ввода');
+  check(!ill.cutFrame(7,1).includes('M7 → M8') && ill.cutFrame(7,2).includes('M7 → M8'),'ML07 · нет обхода подтверждения');
+
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
