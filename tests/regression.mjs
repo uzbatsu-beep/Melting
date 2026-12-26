@@ -272,6 +272,18 @@ t("plan current figures 16", planCurrent.includes("Рисунки (16)"));
   check([0,-1,Infinity,NaN].every(x => ill.densityIndex(x,2) === null && ill.densityIndex(2,x) === null), "ML12 · некорректная плотность");
   const mg = [...ill.magnesiumChart().matchAll(/data-mg="([^"]+)"/g)].map(m => Number(m[1]));
   check(mg.length === 12 && mg.indexOf(Math.min(...mg)) === 8 && mg.slice(8).join() === "0.17,0.19,0.22,0.25", "ML16 · минимум и три роста");
+// ILL-06. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[13, ["Захват", "Раскрытие"]], [15, ["Округлая пора", "Плёнка", "Включение", "Фазы Fe"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-06 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-06 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-06 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-06 · ${n} · геометрия и пояснения`);
+    });
+  }
+
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -495,6 +495,31 @@ body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--in
  .iNew .iPrint th,.iNew .iPrint td,.iNew .iPrint caption{padding:4px}
  body .figwrap.iNew,body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--ink:#1a1d24;--body:#39404d;--dim:#53616c;--line:#cad4d5;--grid:#edf1f0;--edge:#4d6270;--accent:#07685e;--wash:#e0f1eb;--info:#0b60af;--cyan:#006789;--warn:#905000;--bad:#b92938;--ok:#0e7044;--violet:#6e3bc2;--al:#d6e4ea;--backMetal:#ecf3f5;--highMetal:#f3f8fa;--lowMetal:#b5cbd6;--hole:#233645;--liquid:#ffe5bd;--glow:#ffd085;--air:#f2f9fd;--accentFG:white;--guide:#536575;--shadow:0 3px 14px #18323e05;color-scheme:light}
 }
+
+/* ILL-06 */
+.iFrame.iNew.iCut .iArt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.iCut .iSection{min-width:0;background:var(--s1);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;justify-content:space-between}
+.iCut .iSection b{display:block;text-align:center;padding:7px 4px;font:700 1rem/1.35 var(--txt);color:var(--ink)}
+.iCut .iSection svg.ill{width:100%;height:auto;margin:auto}
+.iCut .iLive .seg{margin-top:0;margin-bottom:0}
+.iCut .seg button{white-space:normal;overflow-wrap:anywhere;max-width:calc(100% - 6px);min-height:44px}
+.iCut .iNodes{columns:2;column-gap:2em;padding:0 6px 0 2.1em;margin:2px 0;font:400 .94rem/1.45 var(--txt);color:var(--body)}
+.iCut .iNodes li{break-inside:avoid}
+.iCut .iNodes li::marker{font-weight:bold;color:var(--accent)}
+@media screen and (max-width:670px){
+ .iFrame.iNew.iCut .iArt{grid-template-columns:minmax(0,1fr)}
+ .iCut .iNodes{columns:1}
+}
+@media print{
+ .iFrame.iNew.iCut{break-inside:auto!important;page-break-inside:auto!important}
+ .iFrame.iNew.iCut .iPair{break-inside:avoid;page-break-inside:avoid;margin:0 0 9pt}
+ .iCut .iPrint .iSection svg.ill{max-height:47mm}
+ .iCut .iPrint .iSection b,.iCut .iNodes{font-size:9.5pt;color:#111}
+ .iCut .iPrint .iArt{margin-bottom:4pt}
+ .iCut .iPrint .iSection{background:white}
+}
+
+
 </style>
 </head>
 <body data-part="1">
@@ -600,8 +625,8 @@ function makeDefs(prefix){
  for(const [n,f,t] of [['tube','highMetal','lowMetal'],['bath','glow','liquid'],['part','al','backMetal']])s+='<linearGradient id="'+prefix+n+'" x2="0%" y2="100%"><stop stop-color="'+col(f)+'"/><stop offset="1" stop-color="'+col(t)+'"/></linearGradient>';
  return '<defs>'+s+'</defs>'
 }
-function svg(w,h,title,fn,showGrid=false){
- const id='ML11-'+(++uid)+'-',paint=n=>'url(#'+id+n+')';
+function svg(w,h,title,fn,showGrid=false,prefix='ML11'){
+ const id=prefix+'-'+(++uid)+'-',paint=n=>'url(#'+id+n+')';
  return '<svg class="ill" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(title)+'" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"><title>'+esc(title)+'</title>'+makeDefs(id)+(showGrid?rect(0,0,w,h,paint('grid')):'')+fn(paint,id)+'</svg>';
 }
 function key(text,figure){return '<span class="key"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true">'+figure+'</svg>'+text+'</span>'}
@@ -782,10 +807,102 @@ const $=key=>root.querySelector('[data-ui="'+key+'"]');
 const code=n=>'ML'+String(n).padStart(2,'0');
 const label=n=>'Рис. '+n;
 const reference=11;
-const captions={"11": "Роторная дегазация расплава", "12": "Две пробы и индекс плотности DI", "16": "Значения Mg по плавкам"};
+const captions={"13": "Сложенная оксидная плёнка", "15": "Атлас дефектов расплава","11": "Роторная дегазация расплава", "12": "Две пробы и индекс плотности DI", "16": "Значения Mg по плавкам"};
 const basis="M10 · роторная дегазация. У исходных выносок есть наконечники, похожие на указатели движения. В образце направление переноса показано отдельно от названий деталей.";
 const note="Проследите путь пузырька от ротора до поверхности расплава.";
 const stage=()=>mlDraw(st.ML11);
+
+// ILL-06. Один набор геометрий и пояснений для экрана, печати и встроенных проверок.
+const cuts={},cutChoices={};
+const plane=(name,draw,h=226)=>({name,draw,h});
+const axis=(x,y,u,v)=>line(x,y,u,v,'dim',1.45,'14 4 3 4');
+const tag=(x,y,t,X,Y,c='accent')=>line(x,y,X,Y,c,1.8)+dot(X,Y,3.2,c)+badge(x,y,t,c,Math.max(32,14*String(t).length+12),30,20);
+const zone=(x,y,w,h,c='accent')=>rect(x,y,w,h,'none',c,2.4,2,'stroke-dasharray="6 3"');
+const mark=(x,y,c='bad')=>line(x-8,y-8,x+8,y+8,c,4)+line(x-8,y+8,x+8,y-8,c,4);
+const big=(x,y,t,c='ink')=>txt(x,y,t,c,21,1);
+function cutFrame(n,i=0,model){
+ const c=cuts[n],s=c.states[i];
+ return c.draw(i,model).map(({name,draw,h})=>'<div class="iSection"><b>'+esc(name)+'</b>'+
+  svg(324,h,s[0]+' · '+name+'. '+s[1],draw,false,code(n))+'</div>').join('');
+}
+function cutSummary(n,i){
+ const [title,seen,why,verify]=cuts[n].states[i];
+ return '<strong>'+esc(title)+'</strong><p><b>На схеме</b> · '+esc(seen)+'</p><p><b>'+ (cuts[n].diagnostic?'Гипотеза':'Как читать') +'</b> · '+esc(why)+'</p><p><b>Проверка</b> · '+esc(verify)+'</p>';
+}
+function cutBody(n,inside){
+ const c=cuts[n];
+ return '<p class="iQuestion">'+esc(c.question)+'</p><div class="iLive">'+
+  (c.states.length>1?'<div class="seg" role="group" aria-label="Сравнить варианты">'+c.states.map(([name],i)=>'<button type="button" data-cut="'+i+'" aria-pressed="'+(i===0)+'">'+esc(name)+'</button>').join('')+'</div>':'')+
+  inside+(c.legend||'')+'<div role="status" aria-atomic="true" class="iSummary">'+cutSummary(n,0)+'</div></div><div class="iPrint"></div>';
+}
+function printCut(n,model){
+ const c=cuts[n];
+ return (c.legend||'')+c.states.map((_,i)=>'<div class="iPair"><div class="iArt">'+cutFrame(n,i,model)+'</div>'+cutSummary(n,i)+'</div>').join('');
+}
+function drawCut(frame,i){
+ const n=+frame.dataset.fig;
+ cutChoices[n]=i;
+ for(const b of frame.querySelectorAll('[data-cut]'))b.setAttribute('aria-pressed',String(+b.dataset.cut===i));
+ frame.querySelector('.iArt').innerHTML=cutFrame(n,i,frame.cutModel);
+ frame.querySelector('.iSummary').innerHTML=cutSummary(n,i);
+}
+function mountCuts(main){
+ for(const f of main.querySelectorAll('.iCut')){
+   if(cutChoices[f.dataset.fig])drawCut(f,cutChoices[f.dataset.fig]);
+   f.onclick=e=>{const b=e.target.closest('[data-cut]');if(b)drawCut(f,+b.dataset.cut)};
+ }
+}
+
+function filmStage(step){
+ return plane(['1 · Свободная поверхность','2 · Погружённая складка','3 · Раскрытая полость'][step],p=>{
+  const bath=rect(12,step?38:93,300,step?169:114,p('bath'),'edge',2);
+  if(!step)return bath+path('M12 89H312','ink',6)+arrow(56,53,137,53,'info',3)+arrow(268,53,187,53,'info',3)+
+   tag(73,24,'А',92,89)+big(162,157,'Расплав');
+  const open=step===2;
+  const upper=open?'M48 113L91 100L116 104L152 82L171 91L220 81L269 115':'M48 113Q150 106 269 115';
+  const lower=open?'Q278 120 265 126L216 147L189 139L151 160L131 144L97 149L48 122':'Q277 119 269 123Q143 114 48 122';
+  return bath+line(12,36,312,36,'ink',4)+path(upper+lower,'ink',4.8,'s1')+
+    line(48,113,48,122,'ink',3)+tag(62,64,'А',92,open?100:111)+
+    (open?arrow(164,81,164,50,'ink',3)+arrow(164,160,164,191,'ink',3)+big(166,127,'Зазор'):
+      arrow(159,64,159,104,'ink',3)+arrow(159,170,159,127,'ink',3)+big(165,195,'Две стенки'));
+ });
+}
+cuts[13]={
+ question:'На какой стадии уже есть внутренняя граница, хотя широкой поры ещё нет?',
+ states:[
+ ['Захват','А отмечает одну ветвь оксидной плёнки. При завороте поверхности две стороны, обращённые к воздуху, оказываются внутри складки.','После погружения между ними может сохраниться узкий зазор. На разрезе он специально расширен.','Сопоставьте ориентацию метки А и двух тёмных линий. Широкого просвета на втором кадре ещё нет.'],
+ ['Раскрытие','Та же ветвь А образует верхнюю стенку полости. Вторая ветвь отходит от неё.','При затвердевании газ или усадка могут раскрыть складку. Такой контур сам по себе не доказывает механизм.','Сравните с HP18 и ML15. На соседних сечениях ищите продолжение тонкой границы за пределы полости и исследуйте состав стенок.']
+ ],
+ cap:'Условные сечения в одной плоскости. Толщина оксида и раскрытие увеличены. Буква А следует за одной ветвью, стрелки показывают относительное движение.',
+ draw(i){return [filmStage(i),filmStage(i+1)]}
+};
+function meltSign(i){
+ const base=rect(15,26,294,174,'s2','edge',2,3);
+ const specks=series(35,j=>dot(29+(j*79)%265,38+(j*43)%149,1.8,'dim'));
+ const forms=[
+  ()=>oval(148,103,54,49,'s1','ink',3)+dot(231,154,22,'s1','ink',3),
+  ()=>path('M35 139L83 101L127 118L168 94L201 104L253 75L276 78L249 82L206 113L168 98L131 126L83 106Z','ink',2.4,'s1'),
+  ()=>poly([[68,81],[105,56],[162,81],[177,125],[137,160],[70,135],[80,117]],'edge','ink',2)+
+   poly([[211,75],[242,61],[259,110],[221,131],[193,98]],'edge','ink',2)+dot(119,109,13,'s1')+dot(142,121,5,'s1')+dot(207,154,9,'ink'),
+  ()=>poly([[35,153],[130,58],[71,128]],'edge','ink',2)+poly([[55,61],[153,131],[92,98]],'edge','ink',2)+
+   poly(Array.from({length:12},(_,k)=>[226+(k%2?25:60)*Math.cos(k*Math.PI/6),112+(k%2?25:60)*Math.sin(k*Math.PI/6)]),'edge','ink',2)
+ ];
+ return base+specks+forms[i]();
+}
+cuts[15]={
+ diagnostic:true,question:'Какие наблюдения помогут отличить пустоту от включения на шлифе?',
+ states:[
+ ['Округлая пора','Замкнутый плавный контур, внутри светлый просвет.','Возможна газовая пористость. После выкрашивания включения на шлифе тоже остаётся лунка.','Сравните соседние сечения и рельеф стенок. Сопоставьте с данными по водороду и пробами расплава.'],
+ ['Плёнка','Узкая извилистая линия с двумя близкими краями и локальным раскрытием.','Возможна оксидная складка ML13. Царапина при подготовке шлифа тоже даёт тонкую линию.','Повторите полировку и проверьте продолжение границы в глубину. Исследуйте стенки в электронном микроскопе.'],
+ ['Включение','Угловатые скопления с неоднородной внутренней областью.','Возможны шлак или оксид алюминия. По очертанию нельзя установить фазу или источник.','Проверьте рельеф и элементный состав частиц. Для идентификации корунда потребуется фазовый анализ.'],
+ ['Фазы Fe','Слева видны узкие пластинки в сечении, справа — разветвлённое образование.','Возможны железосодержащие интерметаллиды, включая β-фазу и частицы шлама. Сечение пластинки может выглядеть иглой.','Сопоставьте состав фаз с химическим анализом сплава. Для уточнения формы изучите другие плоскости сечения.']
+ ],
+ cap:'Учебные схемы без масштаба. Микрофотографии с данными о подготовке образца, увеличении и источнике отсутствуют. Обозначение полости совпадает с HP18.',
+ draw(i){return [
+  plane('Схема · плоскость шлифа',p=>rect(32,34,260,150,p('al'),'edge',2)+path('M32 40L68 15H292V34H32Z','edge',1.8,p('tube'))+
+   group('translate(73 57) scale(.5)',meltSign(i))+zone(77,65,154,98)+tag(277,196,'А',228,161)),
+  plane('А · признак крупно',()=>meltSign(i))]}
+};
 
 function block(b){
  const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
@@ -800,6 +917,8 @@ function block(b){
  const inside='<div class="iView" tabindex="0" role="region" aria-label="Рисунок '+n+'. Прокрутка стрелками">'+
    '<div class="iArt"'+(name?'':' role="img" aria-labelledby="'+local+'-caption"')+'>'+drawing+'</div></div>';
  const head='<div class="iBar"><strong>'+title+'</strong>'+scale+'</div>';
+ if(cuts[n])return '<div class="blk figwrap iFrame iNew iCut" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
+   head+cutBody(n,inside)+'<div class="figcap"><b>'+label(n)+'.</b> '+cap+'</div></div>';
  return '<div class="blk figwrap iFrame'+(name?' iNew':'')+'" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
    head+(active?'<p class="iQuestion">'+note+'</p><div class="iLive"><div class="iBoard">'+inside+
    '<div class="iLegend"></div><div class="iPlayer"></div><div class="iSummary" id="'+local+'-desc"></div></div>'+
@@ -874,6 +993,10 @@ function configure(){
  root.addEventListener('input',({target:el})=>{if(el.dataset.ui==='seek')setTime(el.value/1000)});
 }
 function preparePrint(){
+ for(const frame of document.querySelectorAll('.iCut')){
+   frame.querySelector('.iPrint').innerHTML=printCut(+frame.dataset.fig,frame.cutModel);
+   frame.classList.add('has-print');
+ }
  stop();updatePlayer();
  for(const target of document.querySelectorAll('[data-ill="ML11"] .iPrint')){target.innerHTML=printed();target.closest('.iFrame').classList.add('has-print')}
 }
@@ -887,6 +1010,7 @@ function printed(){
 }
 let initialized=false;
 function mount(main){
+ mountCuts(main);
  if(!initialized){
    initialized=true;
    main.addEventListener('click',ev=>{
@@ -924,7 +1048,7 @@ function mount(main){
    watch.observe(board);
  }
 }
-return {block,mount,stage,samples,magnesiumChart,densityIndex,mlDraw};
+return {cutFrame,printCut,block,mount,stage,samples,magnesiumChart,densityIndex,mlDraw};
 })();
 
 const FIGS={
@@ -1052,18 +1176,7 @@ b+=T(360,262,"Загрузка «горкой» на холодную печь �
 return S(720,278,b);},
 11:()=>ILL.stage(),
 12:()=>ILL.samples(),
-13:()=>{let b=T(360,20,"Бифильм: сложенная оксидная плёнка открывает полость","tI tb","middle");
-b+=PP("M180,70 C260,46 340,92 360,130 C380,92 460,46 540,70","wn",3);
-b+=PP("M180,84 C260,62 340,104 360,138 C380,104 460,62 540,84","wn",2,"5 4");
-b+=`<path d="M316,154 L342,140 L360,147 L382,138 L404,154 L380,166 L356,160 L334,168 Z" class="fN" stroke="var(--bad)" stroke-width="1.8"/>`;
-b+=T(360,186,"угловатая трещина-пора","tB ts","middle");
-b+=PP("M360,130 L360,144","bd",2);
-b+=T(180,42,"мениск расплава с плёнкой","tW ts","middle");
-b+=T(540,42,"сложенная плёнка (двойная)","tW ts","middle");
-b+=T(360,214,"трещина между двумя плёнками — готовая полость:","tD","middle");
-b+=T(360,232,"водород и усадка заполняют её без ровной сферы газового пузыря","tD ts","middle");
-b+=T(360,254,"Лечат не «дожать давление», а чистым расплавом: спокойная заливка, съём, фильтрация и дегазация.","tD ts","middle");
-return S(720,270,b);},
+13:()=>ILL.cutFrame(13),
 14:()=>{let b=T(360,22,"Выдержка: перегрев ускоряет окисление, угар Mg и газ (качественно)","tI tb","middle");
 const X=v=>70+v/60*610,Y=v=>208-v/10*164;
 b+=L(70,208,680,208)+L(70,208,70,36);
@@ -1076,18 +1189,7 @@ b+=T(X(44),Y(4.5),"рабочее окно 660–710 °C","tG ts","middle");
 b+=T(X(44),Y(8.8),"перегрев: вред растёт быстрее","tB ts","middle");
 b+=T(376,260,"качественная схема: фактические скорости зависят от сплава, зеркала и атмосферы печи.","tD ts","middle");
 return S(720,272,b);},
-15:()=>{let b=T(360,22,"Атлас дефектов расплава в изломе и шлифе: форма → механизм","tI tb","middle");
-const box=(x,t,s1,s2,inner)=>{const cx=x+82;b+=RC(x,44,164,174,"fS2","sL",8)+T(cx,66,t,"tI","middle")+RC(x+16,78,132,76,"fS","sL",6)+inner+T(cx,176,s1,"tD ts","middle")+T(cx,194,s2,"tA ts","middle");};
-box(14,"1 · Водород (H₂)","круглые гладкие поры","дегазация + RPT",
-  CC(56,112,9,"fC",'opacity=".75"')+CC(96,104,6,"fC",'opacity=".75"')+CC(122,126,11,"fC",'opacity=".75"')+CC(76,134,5,"fC",'opacity=".75"'));
-box(190,"2 · Бифильм","угловатые трещины","спокойная ванна",
-  PP("M218,128 L244,104 L268,118 L294,96 L320,120","wn",2.2)+PP("M222,134 L246,112 L270,126 L294,104 L318,128","bd",1.6,"4 3"));
-box(366,"3 · Шлак / корунд","тёмные твёрдые комки","съём + фильтр CFF",
-  `<path d="M404,106 L424,96 L436,112 L422,126 L400,120 Z" class="fD" opacity=".8"/><path d="M454,116 L478,108 L490,126 L472,140 L452,134 Z" class="fW" opacity=".85"/>`);
-box(542,"4 · Fe-иглы / шлам","иглы β · звёзды SF","баланс Fe + Mn:Fe",
-  L(572,96,626,140,"mg","",2)+L(604,92,658,132,"mg","",2)+L(582,136,642,96,"mg","",1.8)+`<path d="M664,104 L670,114 L680,116 L670,122 L666,132 L660,122 L650,118 L660,114 Z" class="fM" opacity=".85"/>`);
-b+=T(360,242,"Похожие поры в отливке лечатся по-разному: механизм всегда подтверждают пробой расплава (OES, RPT/H₂).","tD ts","middle");
-return S(720,256,b);},
+15:()=>ILL.cutFrame(15),
 16:()=>ILL.magnesiumChart(),
 
 
@@ -2073,7 +2175,7 @@ const PARTS=[
           ),
           FIG(
             13,
-            "Бифильм: сложенная оксидная плёнка с трещиной между двумя слоями. Такая полость раскрывается от водорода и усадки легче и опаснее округлой газовой поры — поэтому чистый спокойный расплав важнее «низкого давления пробы»."
+            "Условные сечения в одной плоскости. Толщина оксида и раскрытие увеличены. Буква А следует за одной ветвью, стрелки показывают относительное движение."
           ),
           TB(
             ["Проба", "Что меряет", "Когда берут"],
@@ -2273,7 +2375,7 @@ const PARTS=[
           ),
           FIG(
             15,
-            "Визуальный атлас четырёх базовых механизмов дефектов расплава: округлые газовые поры H₂, угловатые трещины бифильмов, тёмные включения шлака/корунда и игольчатые β-фазы / звёзды интерметаллидного шлама."
+            "Учебные схемы без масштаба. Микрофотографии с данными о подготовке образца, увеличении и источнике отсутствуют. Обозначение полости совпадает с HP18."
           ),
           WID("diagwiz", "Мастер диагностики дефекта расплава: признак → карточка каталога"),
           WID("defects", "Каталог дефектов расплава")
