@@ -70,7 +70,7 @@ if (X) {
   // WID refs subset of WIDGETS keys
   const widRefs = new Set([...html.matchAll(/\bWID\(\s*"(\w+)"/g)].map(m => m[1]));
   const wstart = main.indexOf("const WIDGETS={");
-  const wkeys = new Set([...main.slice(wstart).matchAll(/\n(\w+)\(root\)\{/g)].map(m => m[1]));
+  const wkeys = new Set([...main.slice(wstart).matchAll(/\n(\w+)\(root(?:,snapshot=false)?\)\{/g)].map(m => m[1]));
   for (const w of widRefs) t(`WID ${w} implemented`, wkeys.has(w), [...wkeys].join(","));
   for (const w of wkeys) t(`widget ${w} used`, widRefs.has(w));
   t("widgets exactly 15", wkeys.size === 15, String(wkeys.size));
