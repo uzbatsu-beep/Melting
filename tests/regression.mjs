@@ -305,6 +305,22 @@ for(const share of [.30,.60,.85]){
   check(mass.cast===495 && mass.inlet===525 && mass.output===525 && ill.heatG(-1,100,100,5)===null,'ML09 · сумма статей и проверка ввода');
   check(!ill.cutFrame(7,1).includes('M7 → M8') && ill.cutFrame(7,2).includes('M7 → M8'),'ML07 · нет обхода подтверждения');
 
+// ILL-08. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[2, ["Чушка", "Покупной лом", "Оборот"]], [4, ["Три печи"]], [5, ["Пример", "Калькулятор M4"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-08 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-08 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-08 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-08 · ${n} · геометрия и пояснения`);
+    });
+  }
+  const energy=ill.energy8(20,690,55);
+  check(Math.abs(energy.q-1069.4)<1e-8 && energy.theory.toFixed(3)==='0.297' && energy.input.toFixed(3)==='0.540','ML05 · на 1 кг');
+  check(ill.energy8(20,650,55).stages[2]<0 && !ill.energy8(20,650,0) && !ill.energy8(NaN,690,60),'ML05 · поправка и ошибки');
+  check(['Ч-01','Л-02','О-03'].every((code,i)=>ill.cutFrame(2,i).includes(code)&&ill.cutFrame(6,i).includes(code)),'ML02 · связь с M5');
+
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
