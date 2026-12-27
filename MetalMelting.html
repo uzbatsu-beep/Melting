@@ -243,7 +243,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .tzone:hover{border-color:var(--acc)}
 .tzone.sel{box-shadow:0 0 0 2px var(--acc)}
 .dsearch{max-width:230px;margin-left:auto}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
 .dcard{background:rgba(10,13,18,.5);border:1px solid var(--line);border-radius:13px;padding:15px 16px;transition:.2s;animation:pop .35s ease backwards}
 @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .dcard:hover{border-color:var(--line2);transform:translateY(-2px)}
@@ -254,7 +254,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .drow .dl{font:700 9px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--dim)}
 .drow p{font-size:12px;line-height:1.5;margin-top:2px}
 .empty{padding:26px;text-align:center;color:var(--dim);font-size:13px;border:1px dashed var(--line2);border-radius:12px}
-.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:14px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:14px}
 .gterm{background:rgba(10,13,18,.5);border:1px solid var(--line);border-radius:11px;padding:12px 14px;animation:pop .3s ease backwards}
 .gterm dt{font:700 13px var(--txt);color:var(--acc)}
 .gterm .gen{font:600 11px var(--mono);color:var(--dim);margin-top:2px}
@@ -360,7 +360,9 @@ header{height:auto;flex-wrap:wrap;padding:8px 14px;gap:6px 10px}
 .cover{padding:28px 20px}
 .cover .wm{font-size:130px;top:-20px}
 .stats{grid-template-columns:1fr 1fr}
-.module{padding:22px 16px}
+.module{padding:22px 16px;min-width:0;overflow-wrap:anywhere}
+.dcard .top{flex-wrap:wrap}
+.dcard .gbadge{max-width:100%}
 .pager{grid-template-columns:1fr}
 .pager .next{text-align:left}
 .dsearch{max-width:none;margin-left:0;width:100%}
@@ -372,7 +374,7 @@ header{height:auto;flex-wrap:wrap;padding:8px 14px;gap:6px 10px}
 html{scroll-behavior:auto}
 }
 @media print{
-header,aside,.scrim,#searchModal,.bg,.upbtn,.pager,.ctas,.w-actions,.tabs,.dfilters,.top-actions{display:none!important}
+header,aside,.scrim,#searchModal,.bg,.upbtn,.pager,.ctas,.w-actions,.tabs,.dfilters,.top-actions,.skip-link{display:none!important}
 body{background:#fff;color:#111}
 .shell{display:block;padding:0;max-width:none}
 .module,.cover,.widget,.figwrap,.tbl-wrap,.formula,.callout,.colcard,.rules,.step,.w-out,.w-panel,.dcard,.gterm{background:#fff!important;border-color:#bbb!important;color:#111!important;box-shadow:none!important}
@@ -405,7 +407,7 @@ body.light .figwrap.iFrame{background:var(--s1)}
 .iFrame .iView{max-width:100%;overflow:auto;overscroll-behavior-x:contain;outline-offset:-3px;background:var(--s1);border-radius:6px}
 .iFrame .iArt{margin:auto;min-width:0}
 .iFrame .figcap{margin:0;padding:12px 16px;font:400 .94rem/1.52 var(--txt);text-align:left;color:var(--body);border-top:1px solid var(--line)}
-.iFrame .figcap b{color:var(--ink)}
+.iFrame .figcap b{color:var(--ink);font-size:inherit}
 .figwrap.iNew{--page:#0a0d12;--s1:#10151d;--s2:#161d28;--s3:#1f2936;--ink:#ece7dd;--body:#c7ccd6;--dim:#a1aec2;--line:#354153;--grid:#212b39;--edge:#97a9c1;--accent:#65dec7;--wash:#183831;--info:#4fb3ff;--cyan:#38c8ff;--warn:#ffb02e;--bad:#ff6677;--ok:#41d98d;--violet:#c07bff;--al:#334859;--backMetal:#1d3448;--highMetal:#46627a;--lowMetal:#233445;--hole:#0a0d12;--liquid:#532f14;--glow:#764119;--air:#152a38;--accentFG:#102322;--guide:#7589a4;--shadow:none;color-scheme:dark}
 body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--ink:#1a1d24;--body:#39404d;--dim:#53616c;--line:#cad4d5;--grid:#edf1f0;--edge:#4d6270;--accent:#07685e;--wash:#e0f1eb;--info:#0b60af;--cyan:#006789;--warn:#905000;--bad:#b92938;--ok:#0e7044;--violet:#6e3bc2;--al:#d6e4ea;--backMetal:#ecf3f5;--highMetal:#f3f8fa;--lowMetal:#b5cbd6;--hole:#233645;--liquid:#ffe5bd;--glow:#ffd085;--air:#f2f9fd;--accentFG:white;--guide:#536575;--shadow:0 3px 14px #18323e05;color-scheme:light}
 .iFrame.iNew .iArt{min-width:min(100%,620px)}
@@ -512,6 +514,9 @@ body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--in
 }
 @media print{
  .iFrame.iNew.iCut{break-inside:auto!important;page-break-inside:auto!important}
+ .iCut.has-print>.iBar,.iCut.has-print>.figcap{display:none!important}
+ .iCut .iPrintTitle{display:block;font:bold 11pt/1.35 var(--txt);margin:0 0 5pt}
+ .iCut .iPrintCaption{margin-top:6pt;border-top:1px solid #bbb;padding-top:5pt}
  .iFrame.iNew.iCut .iPair{break-inside:avoid;page-break-inside:avoid;margin:0 0 9pt}
  .iCut .iPrint .iSection svg.ill{max-height:47mm}
  .iCut .iPrint .iSection b,.iCut .iNodes{font-size:9.5pt;color:#111}
@@ -719,7 +724,7 @@ function mlDraw(s,compact=false){
   b+=txt(400,423,'Расплав Al','ink',18,1);
   b+=lead(536,470,607,509,751)+txt(745,498,'Футеровка','ink',16,1,'end');
   if(t>1.6)b+=txt(554,141,'Выход газа','info',17,1);
- }else if(compact&&s.tags)b+=txt(400,41,'Газ','info',30,1);
+ }else if(compact&&s.tags)b+=txt(400,49,'Газ','info',30,1);
  return b;
  },true);
 }
@@ -1178,10 +1183,10 @@ function redraw(){
  drawing.setAttribute('aria-describedby',desc.id);
  const width=+drawing.getAttribute('width');
  const target=Math.max(14,.875*parseFloat(getComputedStyle(document.documentElement).fontSize||'16'));
- const fit=Math.min(w,compact?w:w);
+ const fit=w;
  art.style.width=Math.round(fit*zoom)+'px';
  viewport.style.maxHeight=zoom===1?'none':'75vh';
- const minSize=Math.min(21,Math.ceil(target*width/fit*10)/10);
+ const minSize=Math.ceil(target*width/fit*10)/10;
  for(const t of drawing.querySelectorAll('text'))if(+t.getAttribute('font-size')<minSize)t.style.fontSize=minSize+'px';
  const legend=root.querySelector('.iLegend'),keys=mlLegend()+(compact&&state.tags?'<p>Газ идёт вниз по полому валу, затем в стороны через ротор. Ванна показана в разрезе.</p>':'');
  if(legend.innerHTML!==keys)legend.innerHTML=keys;
@@ -1237,11 +1242,27 @@ function configure(){
 }
 function preparePrint(){
  for(const frame of document.querySelectorAll('.iCut')){
-   frame.querySelector('.iPrint').innerHTML=printCut(+frame.dataset.fig,frame.cutModel);
+   // При переносе между видами заголовок и подпись остаются со своей схемой.
+   const paper=frame.querySelector('.iPrint');
+   paper.innerHTML=printCut(+frame.dataset.fig,frame.cutModel);
+   const pairs=paper.querySelectorAll('.iPair');
+   const title=frame.querySelector('.iBar strong').cloneNode(true);
+   title.className='iPrintTitle';
+   const caption=frame.querySelector('.figcap').cloneNode(true);
+   caption.className='iPrintCaption';
+   const legend=paper.querySelector('.iLegend');
+   if(legend)pairs[0].prepend(legend);
+   pairs[0].prepend(title);
+   pairs[pairs.length-1].append(caption);
    frame.classList.add('has-print');
  }
  stop();updatePlayer();
  for(const target of document.querySelectorAll('[data-ill="ML11"] .iPrint')){target.innerHTML=printed();target.closest('.iFrame').classList.add('has-print')}
+ // Ссылки в легендах добавляются вместе с печатными видами.
+ for(const link of document.querySelectorAll('#printAllHost a[href^="#p"]')){
+   const href=link.getAttribute('href');
+   if(/^#p[1-4](?:-|$)/.test(href))link.setAttribute('href','#print-'+href.slice(1));
+ }
 }
 function printed(){
  const s=st.ML11;
@@ -3069,7 +3090,7 @@ go(1,"m4");
 $("#fuClr",body).addEventListener("click",()=>{["role","mode","cap","pow","eta"].forEach(k=>delete WS[p+k]);saveWS();show(i);});
 }
 show(sel);},
-heatcalc(root){
+heatcalc(root,snapshot=false){
 const mode=sv("hcMode","elec");
 const furnTag=sv("hcFurn","");
 root.innerHTML=`<div class="presets"><span class="plab">Ориентир КПД:</span>
@@ -3091,9 +3112,11 @@ ${field("КПД печи с потерями","%",`type="number" id="hcE" step="
 const calc=()=>{
 const md=$("#hcMode",root).value,m=parseFloat($("#hcM",root).value),T0=parseFloat($("#hcT0",root).value),Tp=parseFloat($("#hcTp",root).value),Praw=parseFloat($("#hcP",root).value),eta=parseFloat($("#hcE",root).value);
 $("#hcPLab",root).innerHTML=md==="elec"?`Мощность печи <span class="unit">· кВт</span>`:md==="gas_m3"?`Расход газа горелок <span class="unit">· нм³/ч</span>`:`Мощность горелок <span class="unit">· тыс. ккал/ч</span>`;
-setWS({hcMode:md,hcM:m,hcT0:T0,hcTp:Tp,hcP:Praw,hcE:Number.isFinite(eta)?eta:""});
-if(!(m>0&&Tp>=650&&T0<650&&Praw>0&&eta>=10&&eta<=95)){ILL.syncEnergy8(root,null);$("#hcB",root).innerHTML=`<span class="badge b-warn">проверьте ввод: Tзал ≥ 650 °C, масса и мощность > 0, КПД 10–95 % (введите явно для выбранной печи)</span>`;["hcPer","hcTh","hcAct","hcSpec","hcTime"].forEach(id=>setOut(root,id,"—"));$("#hcBar",root).innerHTML="";$("#hcLeg",root).innerHTML="";return;}
-ILL.syncEnergy8(root,ILL.energy8(T0,Tp,eta));
+if(!snapshot)setWS({hcMode:md,hcM:m,hcT0:T0,hcTp:Tp,hcP:Praw,hcE:Number.isFinite(eta)?eta:""});
+if(!(m>0&&Tp>=650&&T0<650&&Praw>0&&eta>=10&&eta<=95)){if(snapshot)return null;ILL.syncEnergy8(root,null);$("#hcB",root).innerHTML=`<span class="badge b-warn">проверьте ввод: Tзал ≥ 650 °C, масса и мощность > 0, КПД 10–95 % (введите явно для выбранной печи)</span>`;["hcPer","hcTh","hcAct","hcSpec","hcTime"].forEach(id=>setOut(root,id,"—"));$("#hcBar",root).innerHTML="";$("#hcLeg",root).innerHTML="";return;}
+const model=ILL.energy8(T0,Tp,eta);
+if(snapshot)return model;
+ILL.syncEnergy8(root,model);
 const qSol=1.00*(660-T0),qMelt=397,qSup=Math.max(0,1.08*(Tp-660)),per=1.00*(660-T0)+397+1.08*(Tp-660);
 const kwh=m*per/3600,kwhAct=kwh/(eta/100),kwhPerT=kwhAct/(m/1000);
 const Pkw=md==="elec"?Praw:md==="gas_m3"?Praw*9.5:Praw*1000/860;
@@ -3111,6 +3134,7 @@ else if(md==="elec"&&eta<35)b=["b-warn","низкий КПД · потери п�
 else if(md!=="elec"&&eta<22)b=["b-warn","очень низкий КПД газовой печи · проверьте горелки, рекуперацию и дверцу"];
 else b=["b-info",md==="elec"?"учебный ориентир · сверьте со счётчиком энергии и паспортом печи":`газовый эквивалент ${fmt(Pkw,0)} кВт · сверьте с расходомером газа и паспортом`];
 $("#hcB",root).innerHTML=`<span class="badge ${b[0]}">${b[1]}</span>`;};
+if(snapshot)return calc();
 $$("[data-hp]",root).forEach(b=>b.addEventListener("click",()=>{const[md,e]=b.dataset.hp.split("|");$("#hcMode",root).value=md;$("#hcE",root).value=e;calc();}));
 $("#hcCopy",root).addEventListener("click",e=>{const md=$("#hcMode",root).value;const line=`Энергия плавки${sv("hcFurn","")?` (${sv("hcFurn","")})`:""}: m=${$("#hcM",root).value} кг, T=${$("#hcT0",root).value}→${$("#hcTp",root).value} °C, режим=${md}, КПД=${$("#hcE",root).value}%, Qтеор=${$("#hcTh",root).textContent.trim()}, факт=${$("#hcAct",root).textContent.trim()}, уд.=${$("#hcSpec",root).textContent.trim()}, время=${$("#hcTime",root).textContent.trim()}`;copyLog(e.currentTarget,line);});
 $$("input,select",root).forEach(i=>i.addEventListener("input",calc));calc();},
@@ -3170,7 +3194,7 @@ let b=lo===0&&hi===100?["b-good","ограничение по Fe не актив
 $("#rlB",root).innerHTML=`<span class="badge ${b[0]}">${b[1]}</span>`;};
 $$("[data-rfe]",root).forEach(b=>b.addEventListener("click",()=>{$("#rlT",root).value=b.dataset.rfe;calc();}));
 $$("input",root).forEach(i=>i.addEventListener("input",calc));calc();},
-charge(root){
+charge(root,snapshot=false){
 const alKey=sv("chAlloy","46000");
 const ni=(id,al,val,step)=>`<input type="number" id="${id}" aria-label="${al}" step="${step||"0.01"}" min="0" value="${av(id,val)}">`;
 root.innerHTML=`<div class="presets"><span class="plab">Окно марки:</span>
@@ -3193,9 +3217,9 @@ ${field("Cr в смеси (для SF)","%",`type="number" id="chCr" step="0.01" 
 const calc=()=>{const g=id=>parseFloat($("#"+id,root).value);
 const al=ALLOYS[$("#chAlloy",root).value]||ALLOYS["46000"];
 const M1=g("chM1"),M2=g("chM2"),M3=g("chM3"),si1=g("chSi1"),si2=g("chSi2"),si3=g("chSi3"),cu1=g("chCu1"),cu2=g("chCu2"),cu3=g("chCu3"),mg1=g("chMg1"),mg2=g("chMg2"),mg3=g("chMg3"),fe1=g("chFe1"),fe2=g("chFe2"),fe3=g("chFe3"),mn1=g("chMn1"),mn2=g("chMn2"),mn3=g("chMn3"),Tg=g("chTg"),Lg=g("chLg"),rec=g("chRec"),cr=g("chCr");
-setWS({chAlloy:$("#chAlloy",root).value,chM1:M1,chSi1:si1,chCu1:cu1,chMg1:mg1,chFe1:fe1,chMn1:mn1,chM2:M2,chSi2:si2,chCu2:cu2,chMg2:mg2,chFe2:fe2,chMn2:mn2,chM3:M3,chSi3:si3,chCu3:cu3,chMg3:mg3,chFe3:fe3,chMn3:mn3,chTg:Tg,chLg:Lg,chRec:rec,chCr:cr});
+if(!snapshot)setWS({chAlloy:$("#chAlloy",root).value,chM1:M1,chSi1:si1,chCu1:cu1,chMg1:mg1,chFe1:fe1,chMn1:mn1,chM2:M2,chSi2:si2,chCu2:cu2,chMg2:mg2,chFe2:fe2,chMn2:mn2,chM3:M3,chSi3:si3,chCu3:cu3,chMg3:mg3,chFe3:fe3,chMn3:mn3,chTg:Tg,chLg:Lg,chRec:rec,chCr:cr});
 const M=M1+M2+M3;
-if(!(M1>=0&&M2>=0&&M3>=0&&M>0&&[si1,si2,si3,cu1,cu2,cu3,mg1,mg2,mg3,fe1,fe2,fe3,mn1,mn2,mn3,cr].every(x=>x>=0)&&Tg>=0&&Lg>Tg&&rec>=40&&rec<=100)){ILL.syncHeatG(root,null);$("#chB",root).innerHTML=`<span class="badge b-warn">проверьте ввод: массы ≥ 0, сумма > 0, составы ≥ 0, η 40–100 %</span>`;["chSi","chCu","chMg","chFe","chSf","chAdd","chDil"].forEach(id=>setOut(root,id,"—"));["chSh1","chSh2","chSh3"].forEach(id=>{const el=$("#"+id,root);if(el)el.textContent="—";});return;}
+if(!(M1>=0&&M2>=0&&M3>=0&&M>0&&[si1,si2,si3,cu1,cu2,cu3,mg1,mg2,mg3,fe1,fe2,fe3,mn1,mn2,mn3,cr].every(x=>x>=0)&&Tg>=0&&Lg>Tg&&rec>=40&&rec<=100)){if(snapshot)return null;ILL.syncHeatG(root,null);$("#chB",root).innerHTML=`<span class="badge b-warn">проверьте ввод: массы ≥ 0, сумма > 0, составы ≥ 0, η 40–100 %</span>`;["chSi","chCu","chMg","chFe","chSf","chAdd","chDil"].forEach(id=>setOut(root,id,"—"));["chSh1","chSh2","chSh3"].forEach(id=>{const el=$("#"+id,root);if(el)el.textContent="—";});return;}
 $("#chSh1",root).textContent=fmt(M1/M*100,0)+" %";$("#chSh2",root).textContent=fmt(M2/M*100,0)+" %";$("#chSh3",root).textContent=fmt(M3/M*100,0)+" %";
 const mix=(a,b,c)=>(M1*a+M2*b+M3*c)/M;
 const si=mix(si1,si2,si3),cu=mix(cu1,cu2,cu3),mg=mix(mg1,mg2,mg3),fe=mix(fe1,fe2,fe3),mn=mix(mn1,mn2,mn3);
@@ -3205,7 +3229,9 @@ let dil=0;const feIng=al.feMax<=0.20?0.08:0.15;if(fe>al.feMax&&al.feMax>feIng)di
 setOut(root,"chSi",fmt(si,2),"%");setOut(root,"chCu",fmt(cu,2),"%");setOut(root,"chMg",fmt(mg,3),"%");setOut(root,"chFe",fmt(fe,2),"%");
 setOut(root,"chSf",fmt(sf,2),fe>0?`Mn/Fe ${fmt(mn/fe,2)}`:"");
 setOut(root,"chAdd",fmt(add,1),"кг");
-ILL.syncHeatG(root,ILL.heatG(M1,M2,M3,add));
+const model=ILL.heatG(M1,M2,M3,add);
+if(snapshot)return model;
+ILL.syncHeatG(root,model);
 setOut(root,"chDil",dil>0?fmt(dil,0):"0",dil>0?`кг (Fe ${fmt(feIng,2)}%)`:"не нужно");
 let b;
 if(fe>al.feMax)b=["b-bad",`Fe выше окна ${al.name} (≤${fmt(al.feMax,2)} %) · разбавление ~${fmt(dil,0)} кг чушкой (${fmt(feIng,2)}% Fe) или снизить оборот`];
@@ -3215,6 +3241,7 @@ else if(cu<al.cuMin||cu>al.cuMax)b=["b-bad",`Cu вне окна ${al.name} (${fm
 else if(mg>=Tg)b=["b-info",`в окнах ${al.name}, SF ${fmt(sf,2)} · лигатура не нужна; проверьте угар пробой`];
 else b=["b-good",`смесь в окнах ${al.name}, SF ${fmt(sf,2)} · лигатуру ввести и перепроверить пробой`];
 $("#chB",root).innerHTML=`<span class="badge ${b[0]}">${b[1]}</span>`;};
+if(snapshot)return calc();
 $("#chAlloy",root).addEventListener("change",()=>{const al=ALLOYS[$("#chAlloy",root).value];if(al)$("#chTg",root).value=al.mgTg;calc();});
 $("#chRec85",root).addEventListener("click",()=>{$("#chRec",root).value=85;calc();});
 $("#chRec100",root).addEventListener("click",()=>{$("#chRec",root).value=100;calc();});
@@ -3605,7 +3632,30 @@ const link=e.target.closest("[data-go]");if(link){e.preventDefault();const[p,a]=
 });
 function printAllParts(){
 const host=$("#printAllHost");if(!host)return;
-host.innerHTML=PARTS.map((p,i)=>`<div class="${i?"print-part-break":""}">${buildPartMarkup(p.id)}</div>`).join("");
+// Отдельная разметка для печати. Формы и сохранённые значения не меняем.
+const book=document.createElement("template");
+book.innerHTML=PARTS.map((p,i)=>`<div class="${i?"print-part-break":""}">${buildPartMarkup(p.id)}</div>`).join("");
+const pages=book.content;
+for(const anchor of pages.querySelectorAll(".anchor-target[id]")){
+ anchor.parentElement.id="print-"+anchor.id;
+ anchor.remove();
+}
+for(const [id,widget] of [["ML05", "heatcalc"], ["ML09", "charge"]]){
+ const selector='[data-ill="'+id+'"]';
+ const live=document.querySelector("#main "+selector);
+ const copy=pages.querySelector(selector);
+ // Учитываем и невалидный ввод в открытой части. Для других частей используем тот же расчёт.
+ copy.cutModel=live?live.cutModel:WIDGETS[widget](document.createElement("div"),true);
+}
+host.textContent="";
+for(const widget of pages.querySelectorAll(".widget[data-widget]")){
+ const body=widget.querySelector(".w-body");
+ if(body&&!body.hasChildNodes()){
+  widget.querySelector(".w-tag").textContent="в электронной версии";
+  body.remove();
+ }
+}
+host.appendChild(pages);
 $$("details.hint",host).forEach(d=>d.open=true);
 document.body.classList.add("print-all");
 try{window.print();}catch(e){}

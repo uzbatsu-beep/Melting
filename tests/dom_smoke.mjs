@@ -1,3 +1,4 @@
+import verifyIllustrations from "./illustrations.mjs";
 // DOM smoke test (dev-only, requires jsdom: npm install). Run: node tests/dom_smoke.mjs
 // Not part of the runtime; the single-file app itself has no dependencies beyond Google Fonts.
 import { JSDOM, VirtualConsole } from "jsdom";
@@ -394,6 +395,7 @@ t("afterprint restores closed details", [...document.querySelectorAll("details.h
   }
 }
 
+t("ILL-09 · modules, links, widgets and print", await verifyIllustrations(document) === 16);
 t("console clean", errors.length === 0, errors.join(" | ").slice(0, 600));
 
 console.log(`\n${pass} passed, ${fail} failed`);
