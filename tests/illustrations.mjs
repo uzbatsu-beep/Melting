@@ -104,7 +104,12 @@ export default async function verifyIllustrations(document) {
   }
   for (const to of links) check(destinations.has(to), "broken route " + to);
   // Print without a live calculator, with invalid input, after a change, and from another part.
-  const cases = [[1, "ML05", "hcE", 60, "eff", 60], [2, "ML09", "chM1", 450, "mass", 650]];
+  // [part, figure, control, restored input, model key, restored result, result for explicit zero]
+  const cases = [
+    [1, "ML05", "hcE", 60, "eff", 60, null], // zero efficiency is invalid
+    [1, "ML05", "hcT0", 35, "t0", 35, 0],    // zero degrees is valid
+    [2, "ML09", "chM1", 450, "mass", 650, 200] // other two masses: 100 + 100 kg
+  ];
   const print = win.print;
   function book(code, valid) {
     let called = false;
@@ -124,7 +129,11 @@ export default async function verifyIllustrations(document) {
       if (code) {
         const copy = host.querySelector('[data-ill="' + code + '"]');
         check(Boolean(copy.cutModel) === valid, code + " model validity");
-        check(copy.querySelector(".iPrint").textContent.includes("Проверьте ввод") === !valid, code + " print warning");
+        // The first pair is the fixed example; assert the calculated print view itself.
+        const views = all(copy, ".iPrint .iPair");
+        const drawing = views[views.length - 1].textContent;
+        const warning = code === "ML09" ? "Проверьте ввод M8" : "Проверьте ввод M4";
+        check(drawing.includes(warning) === !valid && drawing.includes("Нет расчёта") === !valid, code + " calculated print warning");
         return copy.cutModel;
       }
     } finally {
@@ -134,21 +143,41 @@ export default async function verifyIllustrations(document) {
   }
   try {
     book();
-    for (const [part, code, field, value, key, result] of cases) {
-      await show(part);
-      const control = document.getElementById(field);
+    for (const [part, code, field, value, key, result, zeroResult] of cases) {
+      const control = () => document.querySelector("#main #" + field);
       const input = v => {
-        control.value = v;
-        control.dispatchEvent(new win.Event("input", { bubbles: true }));
+        const current = control();
+        current.value = String(v);
+        current.dispatchEvent(new win.Event("input", { bubbles: true }));
       };
+      const leave = async () => {
+        await show(4);
+        check(!control() && !document.querySelector('#main [data-ill="' + code + '"]'), field + " still live on part 4");
+      };
+
+      await show(part);
+      input(value); // Seed a non-default value to expose stale last-good snapshots.
+      check(book(code, true)[key] === result, field + " valid before clearing");
       input("");
       book(code, false);
-      check(control.value === "", code + " unexpected form reset");
+      check(control().value === "", field + " active print reset blank");
+      await leave();
+      book(code, false); // Rebuild the whole book with no live calculator.
+      await show(part);
+      check(control().value === "", field + " blank lost on returning");
+
+      input(0);
+      await leave();
+      const zero = book(code, zeroResult !== null);
+      if (zeroResult !== null) check(zero[key] === zeroResult, field + " explicit zero");
+      await show(part);
+      check(control().value === "0", field + " zero lost on returning");
+
       input(value);
       const active = book(code, true);
-      check(active[key] === result && control.value === String(value), code + " changed input");
-      await show(4);
-      check(JSON.stringify(book(code, true)) === JSON.stringify(active), code + " offscreen snapshot");
+      check(active[key] === result && control().value === String(value), field + " restored input");
+      await leave();
+      check(JSON.stringify(book(code, true)) === JSON.stringify(active), field + " restored offscreen snapshot");
     }
   } finally {
     win.print = print;

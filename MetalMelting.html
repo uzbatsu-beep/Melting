@@ -3026,6 +3026,8 @@ try{Object.assign(QUIZ,JSON.parse(localStorage.getItem("mm-quiz-v1")||"{}"));}ca
 function saveQuiz(){try{localStorage.setItem("mm-quiz-v1",JSON.stringify(QUIZ));}catch(e){}}
 const sv=(k,d)=>WS[k]!==undefined&&WS[k]!==null&&!(typeof WS[k]==="number"&&Number.isNaN(WS[k]))?WS[k]:d;
 const setWS=obj=>{for(const[k,v]of Object.entries(obj)){if(typeof v==="number"?Number.isFinite(v):v!==undefined&&v!==null)WS[k]=v;}};
+// У M4 и M8 пустой числовой ввод должен пережить смену части, печать и перезагрузку.
+const setCalcWS=obj=>{for(const [k,v] of Object.entries(obj))WS[k]=typeof v==="number"&&!Number.isFinite(v)?"":v;};
 const escapeAttr=value=>String(value??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const av=(k,d)=>escapeAttr(sv(k,d));
 /* ---------- widgets ---------- */
@@ -3112,7 +3114,7 @@ ${field("КПД печи с потерями","%",`type="number" id="hcE" step="
 const calc=()=>{
 const md=$("#hcMode",root).value,m=parseFloat($("#hcM",root).value),T0=parseFloat($("#hcT0",root).value),Tp=parseFloat($("#hcTp",root).value),Praw=parseFloat($("#hcP",root).value),eta=parseFloat($("#hcE",root).value);
 $("#hcPLab",root).innerHTML=md==="elec"?`Мощность печи <span class="unit">· кВт</span>`:md==="gas_m3"?`Расход газа горелок <span class="unit">· нм³/ч</span>`:`Мощность горелок <span class="unit">· тыс. ккал/ч</span>`;
-if(!snapshot)setWS({hcMode:md,hcM:m,hcT0:T0,hcTp:Tp,hcP:Praw,hcE:Number.isFinite(eta)?eta:""});
+if(!snapshot)setCalcWS({hcMode:md,hcM:m,hcT0:T0,hcTp:Tp,hcP:Praw,hcE:eta});
 if(!(m>0&&Tp>=650&&T0<650&&Praw>0&&eta>=10&&eta<=95)){if(snapshot)return null;ILL.syncEnergy8(root,null);$("#hcB",root).innerHTML=`<span class="badge b-warn">проверьте ввод: Tзал ≥ 650 °C, масса и мощность > 0, КПД 10–95 % (введите явно для выбранной печи)</span>`;["hcPer","hcTh","hcAct","hcSpec","hcTime"].forEach(id=>setOut(root,id,"—"));$("#hcBar",root).innerHTML="";$("#hcLeg",root).innerHTML="";return;}
 const model=ILL.energy8(T0,Tp,eta);
 if(snapshot)return model;
@@ -3217,7 +3219,7 @@ ${field("Cr в смеси (для SF)","%",`type="number" id="chCr" step="0.01" 
 const calc=()=>{const g=id=>parseFloat($("#"+id,root).value);
 const al=ALLOYS[$("#chAlloy",root).value]||ALLOYS["46000"];
 const M1=g("chM1"),M2=g("chM2"),M3=g("chM3"),si1=g("chSi1"),si2=g("chSi2"),si3=g("chSi3"),cu1=g("chCu1"),cu2=g("chCu2"),cu3=g("chCu3"),mg1=g("chMg1"),mg2=g("chMg2"),mg3=g("chMg3"),fe1=g("chFe1"),fe2=g("chFe2"),fe3=g("chFe3"),mn1=g("chMn1"),mn2=g("chMn2"),mn3=g("chMn3"),Tg=g("chTg"),Lg=g("chLg"),rec=g("chRec"),cr=g("chCr");
-if(!snapshot)setWS({chAlloy:$("#chAlloy",root).value,chM1:M1,chSi1:si1,chCu1:cu1,chMg1:mg1,chFe1:fe1,chMn1:mn1,chM2:M2,chSi2:si2,chCu2:cu2,chMg2:mg2,chFe2:fe2,chMn2:mn2,chM3:M3,chSi3:si3,chCu3:cu3,chMg3:mg3,chFe3:fe3,chMn3:mn3,chTg:Tg,chLg:Lg,chRec:rec,chCr:cr});
+if(!snapshot)setCalcWS({chAlloy:$("#chAlloy",root).value,chM1:M1,chSi1:si1,chCu1:cu1,chMg1:mg1,chFe1:fe1,chMn1:mn1,chM2:M2,chSi2:si2,chCu2:cu2,chMg2:mg2,chFe2:fe2,chMn2:mn2,chM3:M3,chSi3:si3,chCu3:cu3,chMg3:mg3,chFe3:fe3,chMn3:mn3,chTg:Tg,chLg:Lg,chRec:rec,chCr:cr});
 const M=M1+M2+M3;
 if(!(M1>=0&&M2>=0&&M3>=0&&M>0&&[si1,si2,si3,cu1,cu2,cu3,mg1,mg2,mg3,fe1,fe2,fe3,mn1,mn2,mn3,cr].every(x=>x>=0)&&Tg>=0&&Lg>Tg&&rec>=40&&rec<=100)){if(snapshot)return null;ILL.syncHeatG(root,null);$("#chB",root).innerHTML=`<span class="badge b-warn">проверьте ввод: массы ≥ 0, сумма > 0, составы ≥ 0, η 40–100 %</span>`;["chSi","chCu","chMg","chFe","chSf","chAdd","chDil"].forEach(id=>setOut(root,id,"—"));["chSh1","chSh2","chSh3"].forEach(id=>{const el=$("#"+id,root);if(el)el.textContent="—";});return;}
 $("#chSh1",root).textContent=fmt(M1/M*100,0)+" %";$("#chSh2",root).textContent=fmt(M2/M*100,0)+" %";$("#chSh3",root).textContent=fmt(M3/M*100,0)+" %";
