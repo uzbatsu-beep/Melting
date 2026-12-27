@@ -346,6 +346,54 @@ t("afterprint restores closed details", [...document.querySelectorAll("details.h
   }
 }
 
+{
+// ILL-08. Выбор сохраняется после печати и перехода в другую часть.
+  const cutsByPart={"1": [2, 4, 5]};
+  const cutPart=async id=>{
+    document.querySelector(`[data-part-btn="${id}"]`).click();
+    await new Promise(resolve=>setTimeout(resolve,150));
+  };
+  for(const [part,numbers] of Object.entries(cutsByPart)){
+    await cutPart(part);
+    for(const n of numbers){
+      const f=document.querySelector(`#main .iGraph[data-fig="${n}"]`);
+      const buttons=[...f.querySelectorAll('[data-cut]')];
+      const count=Math.max(1,buttons.length);
+      for(const b of buttons){
+        b.focus();
+        b.click();
+        t('ILL-08 · выбор '+n+' · '+b.textContent,document.activeElement===b &&
+          b.getAttribute('aria-pressed')==='true' && f.querySelector('.iSummary strong').textContent===b.textContent);
+      }
+      window.dispatchEvent(new window.Event("beforeprint"));
+      t('ILL-08 · печать '+n,f.querySelectorAll('.iPrint .iPair').length===count);
+      window.dispatchEvent(new window.Event("afterprint"));
+      t('ILL-08 · возврат '+n,!f.querySelector('.iPrint svg') &&
+        (!buttons.length || buttons[count-1].getAttribute('aria-pressed')==='true'));
+    }
+  }
+  for(const [part,numbers] of Object.entries(cutsByPart)){
+    await cutPart(part);
+    for(const n of numbers){
+      const options=document.querySelectorAll(`#main .iGraph[data-fig="${n}"] [data-cut]`);
+      if(options.length)t('ILL-08 · выбор после перехода '+n,options[options.length-1].getAttribute('aria-pressed')==='true');
+    }
+  }
+}
+
+{
+  document.querySelector('[data-part-btn="1"]').click();
+  await new Promise(resolve=>setTimeout(resolve,150));
+  const f=document.querySelector('[data-ill="ML05"]');
+  f.querySelector('[data-cut="1"]').click();
+  setv('#hcT0','20'); setv('#hcTp','690'); setv('#hcP','75'); setv('#hcM','300');
+  for(const eff of ['55','60','','55']){
+    setv('#hcE',eff);
+    const chart=f.querySelector('.iArt').textContent;
+    t('ML05 · КПД '+eff,eff ? Math.abs(f.cutModel.input-1069.4/36/Number(eff))<1e-8 && chart.includes('0,297') : !f.cutModel && chart.includes('Нет расчёта'));
+  }
+}
+
 t("console clean", errors.length === 0, errors.join(" | ").slice(0, 600));
 
 console.log(`\n${pass} passed, ${fail} failed`);
