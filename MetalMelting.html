@@ -173,13 +173,25 @@ svg.fig{width:100%;height:auto;display:block}
 .fig .tD{fill:var(--dim)}.fig .tI{fill:var(--ink);font-weight:700}.fig .tA{fill:var(--acc);font-weight:700}
 .fig .tG{fill:var(--ok)}.fig .tW{fill:var(--warn)}.fig .tB{fill:var(--bad)}.fig .tC{fill:var(--cyan)}.fig .tM{fill:var(--magenta)}
 .fig .ts{font-size:9.5px}.fig .tb{font-size:12.5px;font-weight:700}
-.fig .ln{stroke:var(--line2);stroke-width:1.2;fill:none}
-.fig .ac{stroke:var(--acc);stroke-width:2.4;fill:none}.fig .gd{stroke:var(--ok);stroke-width:2.2;fill:none}
-.fig .wn{stroke:var(--warn);stroke-width:2.2;fill:none}.fig .bd{stroke:var(--bad);stroke-width:2.2;fill:none}
-.fig .cy{stroke:var(--cyan);stroke-width:2.4;fill:none}.fig .mg{stroke:var(--magenta);stroke-width:2.4;fill:none}
-.fig .bl{stroke:var(--blue);stroke-width:2.2;fill:none}.fig .vi{stroke:var(--violet);stroke-width:2.2;fill:none}
-.fig .lm{stroke:var(--lime);stroke-width:2.2;fill:none}
-.fig .sL{stroke:var(--line2);stroke-width:1}
+.fig .ln{stroke:var(--line2);fill:none}
+.fig .ac{stroke:var(--acc);fill:none}.fig .gd{stroke:var(--ok);fill:none}
+.fig .wn{stroke:var(--warn);fill:none}.fig .bd{stroke:var(--bad);fill:none}
+.fig .cy{stroke:var(--cyan);fill:none}.fig .mg{stroke:var(--magenta);fill:none}
+.fig .bl{stroke:var(--blue);fill:none}.fig .vi{stroke:var(--violet);fill:none}
+.fig .lm{stroke:var(--lime);fill:none}
+.fig .sL{stroke:var(--line2)}
+/* GA-06. Явная толщина SVG имеет приоритет над толщиной по умолчанию. */
+.fig .ln:not([stroke-width]){stroke-width:1.2}
+.fig .ac:not([stroke-width]),
+.fig .cy:not([stroke-width]),
+.fig .mg:not([stroke-width]){stroke-width:2.4}
+.fig .gd:not([stroke-width]),
+.fig .wn:not([stroke-width]),
+.fig .bd:not([stroke-width]),
+.fig .bl:not([stroke-width]),
+.fig .vi:not([stroke-width]),
+.fig .lm:not([stroke-width]){stroke-width:2.2}
+.fig .sL:not([stroke-width]){stroke-width:1}
 .fig .fS{fill:var(--s3)}.fig .fS2{fill:var(--s2)}.fig .fA{fill:var(--acc)}.fig .fG{fill:var(--ok)}.fig .fW{fill:var(--warn)}
 .fig .fD{fill:var(--bad)}.fig .fI{fill:var(--info)}.fig .fC{fill:var(--cyan)}.fig .fM{fill:var(--magenta)}.fig .fB{fill:var(--blue)}.fig .fV{fill:var(--violet)}
 .fig .fN{fill:none}.fig .fDim{fill:var(--dim)}
