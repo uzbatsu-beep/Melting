@@ -24,10 +24,12 @@ export default async function verifyIllustrations(document) {
   function check(ok, message) {
     if (!ok) throw new Error("ILL-09 · " + message);
   }
-  // GA-06. jsdom resolves CSS but does not lay out SVG presentation attributes.
+  // GA-06. Test CSS matching in jsdom and actual SVG rendering in browsers.
   const hasLayout = typeof win.SVGGraphicsElement?.prototype.getScreenCTM === "function";
   const defaults = {ln:1.2, ac:2.4, gd:2.2, wn:2.2, bd:2.2, cy:2.4, mg:2.4, bl:2.2, vi:2.2, lm:2.2, sL:1};
   function strokeRules() {
+    const widths = Array.from(document.querySelector("style").sheet.cssRules)
+      .filter(rule => rule.selectorText && rule.style.getPropertyValue("stroke-width"));
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
     svg.setAttribute("class", "fig");
@@ -40,8 +42,16 @@ export default async function verifyIllustrations(document) {
           node.setAttribute("class", name);
           if (value !== null) node.setAttribute("stroke-width", String(value));
           svg.appendChild(node);
-          const actual = win.getComputedStyle(node).strokeWidth;
-          if (hasLayout || value === null || actual) {
+          // A presentation attribute must not be shadowed by a class rule.
+          const rules = widths.filter(rule => node.matches(rule.selectorText));
+          if (value === null) {
+            check(rules.length === 1 && Number(rules[0].style.getPropertyValue("stroke-width")) === base,
+              "GA-06 " + name + " default " + base);
+          } else {
+            check(!rules.length, "GA-06 " + name + " overrides " + value);
+          }
+          if (hasLayout) {
+            const actual = win.getComputedStyle(node).strokeWidth;
             check(parseFloat(actual) === (value ?? base), "GA-06 " + name + " width " + actual);
           }
         }
