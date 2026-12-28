@@ -391,6 +391,8 @@ t("afterprint restores closed details", [...document.querySelectorAll("details.h
   for(const eff of ['55','60','','55']){
     setv('#hcE',eff);
     const chart=f.querySelector('.iArt').textContent;
+    const values=f.querySelector('.iData dl').textContent;
+    t('GA-03 · ML05 · КПД '+eff,eff ? values.includes('КПД'+eff+' %') : values.includes('Нет расчёта')&&!values.includes('кВт'));
     t('ML05 · КПД '+eff,eff ? Math.abs(f.cutModel.input-1069.4/36/Number(eff))<1e-8 && chart.includes('0,297') : !f.cutModel && chart.includes('Нет расчёта'));
   }
 }

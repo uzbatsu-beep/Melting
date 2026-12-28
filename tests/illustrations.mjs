@@ -62,6 +62,18 @@ export default async function verifyIllustrations(document) {
       }
     }
   }
+  // GA-03. HTML data is available independently of SVG text and zoom.
+  const units = {"ML03": "°C", "ML05": "кДж/кг", "ML08": "% Fe", "ML09": "кг", "ML12": "г/см³", "ML16": "не задана"};
+  function readData(frame, code) {
+    const data = frame.querySelector(".iData");
+    if (!(code in units)) return;
+    check(data?.querySelector("summary") && data.querySelector("dd"), code + " data panel");
+    const text = data.querySelector("dl").textContent;
+    check(!/undefined|NaN|Infinity/.test(text), code + " invalid data");
+    check(text.includes(units[code]) || /Проверьте ввод M/.test(text), code + " missing unit");
+    check(all(data, "dt").length === all(data, "dd").length, code + " unpaired rows");
+  }
+
   const destinations = new Set();
   const links = new Set();
   for (let part = 1; part <= 4; part++) {
@@ -85,12 +97,18 @@ export default async function verifyIllustrations(document) {
       const widgets = all(parent, "[data-widget]");
       check(widgets.map(w => w.dataset.widget).join(" ") === neighbours, code + " neighbours");
       for (const w of widgets) check(w.querySelector(".w-body")?.children.length, code + " empty " + w.dataset.widget);
+      readData(frame, code);
+      const panel = frame.querySelector(".iData");
+      if (panel) panel.open = true;
       for (const button of all(frame, "button[data-cut], button[data-event], button[data-phase]")) {
         button.click();
+        readData(frame, code);
+        check(!panel || (panel.open && panel.isConnected), code + " collapsed data panel");
         check(button.getAttribute("aria-pressed") === "true" && frame.querySelector(".iArt svg"), code + " state " + button.textContent);
       }
       frame.querySelector('[data-scale="1"]').click();
       frame.querySelector('[data-scale="0"]').click();
+      if (panel) panel.open = false;
     });
     checkIds("part " + part);
     printEvent("beforeprint");

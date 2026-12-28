@@ -1,6 +1,54 @@
-"""GA-01/02/08. Run python tests/navigation.py with Playwright and Chromium installed."""
+"""GA-01/02/03/04/08. Run python tests/navigation.py with Playwright and Chromium installed."""
 import os
+import re
 from pathlib import Path
+
+
+def contrast(rgb, bg):
+    def luminance(values):
+        def linear(x):
+            c = int(x) / 255
+            return c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+        return sum(w * linear(c) for w, c in zip((.2126, .7152, .0722), values))
+    a, b = sorted([luminance(rgb), luminance(bg)])
+    return (b + .05) / (a + .05)
+
+
+def check_readability(page, part):
+    page.set_viewport_size({"width": 320, "height": 880})
+    for light in (True, False):
+        page.evaluate("v => document.body.classList.toggle('light', v)", light)
+        page.evaluate("() => Promise.all(document.querySelector('.ptab.on').getAnimations({subtree:true}).map(a => a.finished.catch(() => {})))")
+        ink, gradient = page.evaluate("""() => {
+            const tab = document.querySelector('.ptab.on');
+            return [getComputedStyle(tab.querySelector('.n')).color, getComputedStyle(tab).backgroundImage];
+        }""")
+        pattern = r"rgb[(]([0-9]+), *([0-9]+), *([0-9]+)[)]"
+        stops = re.findall(pattern, gradient)
+        assert len(stops) == 2, gradient
+        for stop in stops:
+            ratio = contrast(re.fullmatch(pattern, ink).groups(), stop)
+            assert ratio >= 4.5, (part, light, ink, stop, ratio)
+
+    # Test enlarged text independently from the viewport size.
+    page.evaluate("""() => {
+        document.documentElement.style.fontSize = '20px';
+        document.querySelectorAll('#main .iData').forEach(d => d.open = true);
+    }""")
+    page.wait_for_function("""() => {
+        const minimum = parseFloat(getComputedStyle(document.documentElement).fontSize) * .875;
+        return [...document.querySelectorAll('#main .iView svg text')].every(t => {
+            if (!t.getBoundingClientRect().width) return true;
+            const m = t.getScreenCTM();
+            return parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b) >= minimum - .001;
+        });
+    }""", timeout=5000)
+    assert page.evaluate("""() => [...document.querySelectorAll('#main .iFrame, #main .iData')]
+        .every(f => f.scrollWidth <= f.clientWidth + 1)"""), part
+    page.evaluate("""() => {
+        document.querySelectorAll('#main .iData').forEach(d => d.open = false);
+        document.documentElement.style.removeProperty('font-size');
+    }""")
 
 
 def check_navigation(page, html):
@@ -45,6 +93,7 @@ def check_navigation(page, html):
                   return bad;
                 }""")
                 assert not issues, (part, width, light, issues)
+        check_readability(page, part)
     page.set_viewport_size({"width": 360, "height": 800})
     toc = page.locator("#tocBtn")
     toc.wait_for()
@@ -92,6 +141,6 @@ if __name__ == "__main__":
         try:
             page = browser.new_page(offline=True, reduced_motion="reduce")
             check_navigation(page, Path(__file__).resolve().parents[1] / "MetalMelting.html")
-            print("PASS GA-01/02/08")
+            print("PASS GA-01/02/03/04/08")
         finally:
             browser.close()

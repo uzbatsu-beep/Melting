@@ -25,7 +25,7 @@ body.light[data-part="4"]{--acc:#7c3aed;--acc2:#c2255c;--soft:rgba(124,58,237,.1
 body.light header{background:rgba(250,249,245,.88)}
 body.light .aurora{opacity:.3}
 body.light::selection{color:#fff}
-body.light .btn,body.light .ptab.on,body.light .ptab.on .n,body.light .co-acc .ic,body.light .skip-link,body.light .mini-btn.on,body.light .tab.on,body.light .upbtn:hover,body.light .check-item input:checked+.cbox{color:#fff}
+body.light .btn,body.light .ptab.on,body.light .co-acc .ic,body.light .skip-link,body.light .mini-btn.on,body.light .tab.on,body.light .upbtn:hover,body.light .check-item input:checked+.cbox{color:#fff}
 body.light .stat,body.light .w-out,body.light .dcard,body.light .gterm{background:rgba(26,32,44,.05)}
 body.light .w-head{background:rgba(26,32,44,.05)}
 body.light .w-panel{background:rgba(26,32,44,.045)}
@@ -58,7 +58,7 @@ header{position:fixed;top:0;left:0;right:0;height:auto;z-index:70;display:flex;a
 .ptab .n{font:700 11px var(--mono);color:var(--acc);transition:.25s}
 .ptab:hover{color:var(--ink);border-color:var(--line2);transform:translateY(-1px)}
 .ptab.on{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#0a0d12;border-color:transparent;box-shadow:0 4px 18px var(--glow)}
-.ptab.on .n{color:#0a0d12}
+.ptab.on .n{color:inherit;transition:none}
 .top-actions{display:flex;gap:8px;flex-shrink:0}
 .hbtn{border:1px solid var(--line);background:var(--s1);color:var(--body);border-radius:9px;padding:8px 13px;font:600 12px var(--txt);cursor:pointer;transition:.2s;display:flex;align-items:center;gap:7px}
 .hbtn:hover{border-color:var(--acc);color:var(--acc)}
@@ -432,6 +432,20 @@ body.print-all #printAllHost{display:block!important}
 }
 
 /* ILL-04. Прокрутка и масштаб ограничены самим рисунком. */
+/* GA-03. Минимальная ширина зависит от размера текста. Прокрутка остаётся в рисунке. */
+@media screen{
+ .iFrame.iNew.iCut .iView .iArt{min-width:calc(14.5rem * var(--iScale,1))}
+ .iFrame .iData{margin:8px 12px;border-block:1px solid var(--line2);font-size:1rem}
+ .iData summary{display:list-item;padding:11px 2px;min-height:44px;color:var(--ink);font-weight:700}
+ .iData summary::marker{color:var(--acc)}
+ .iData dl{margin:0 0 8px}
+ .iData dl>div{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;align-items:baseline;padding:7px 4px;border-top:1px solid var(--line)}
+ .iData dt,.iData dd{min-width:0;margin:0;overflow-wrap:anywhere}
+ .iData dd{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+}
+@media screen and (min-width:671px){
+ .iFrame.iNew.iCut .iView .iArt{min-width:calc(29.5rem * var(--iScale,1))}
+}
 .figwrap.iFrame{padding:0;min-width:0;background:var(--s1);font:400 1rem/1.5 var(--txt);color:var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 body.light .figwrap.iFrame{background:var(--s1)}
 .iFrame .iBar,.iFrame .iTools,.iFrame .playerTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
@@ -902,6 +916,7 @@ function drawCut(frame,i){
  for(const b of frame.querySelectorAll('[data-cut]'))b.setAttribute('aria-pressed',String(+b.dataset.cut===i));
  frame.querySelector('.iArt').innerHTML=cutFrame(n,i,frame.cutModel);
  frame.querySelector('.iSummary').innerHTML=cutSummary(n,i);
+ updateReading(frame,i);
 }
 function mountCuts(main){
  for(const f of main.querySelectorAll('.iCut')){
@@ -1191,6 +1206,43 @@ cuts[5]={
 };
 
 for(const n of [2, 4, 5])cuts[n].graph=true;
+// GA-03. Текстовые значения сохраняют единицы и выбранный вариант рисунка.
+function readingRows(n,i,model){
+ switch(n){
+ case 3:return [['Солидус','520 °C'],['Ликвидус','595 °C'],['Пример выдержки','660–710 °C']];
+ case 5:{
+   const v=i?model:energy8(20,690,55);
+   if(!v)return [['Нет расчёта','Проверьте ввод M4']];
+   return [['Температура',asNum(v.t0)+' → '+asNum(v.tp)+' °C'],...v.stages.map((s,j)=>[['Нагрев','Плавление',s<0?'Поправка':'Перегрев'][j],asNum(s)+' кДж/кг']),['Сумма',asNum(v.q)+' кДж/кг'],['Теория',asNum(v.theory,3)+' кВт·ч/кг'],['КПД',asNum(v.eff)+' %'],['На входе',v.input.toFixed(3).replace('.',',')+' кВт·ч/кг']];
+ }
+ case 8:{
+   const r=[.3,.6,.85][i],{values,limit}=ironG(r);
+   return [...values.map((v,j)=>['Цикл '+j,asNum(v,iDecimalsG(r))+' % Fe']),['Предел',asNum(limit,iDecimalsG(r))+' % Fe']];
+ }
+ case 9:{
+   const v=i?model:heatG(300,100,100,5);
+   if(!v||v.cast<0)return [['Нет расчёта','Проверьте ввод M8']];
+   return [['Остаток до',20],['Шихта',v.mass],['Добавка AlMg',v.add],['Всего на входе',v.inlet],['Выпуск',v.cast],['Съём',11],['Прочие потери',2],['Остаток после',17],['Итого',v.output]].map(([name,q])=>[name,asNum(q)+' кг']);
+ }
+ case 12:return [['Атмосферное давление','2,68 г/см³'],['Пониженное давление','2,60 г/см³'],['Индекс плотности DI',fmt(densityIndex(2.68,2.60),2)+' %']];
+ case 16:return [['Mg','Единица в журнале не задана'],...magnesium.map((v,j)=>['Плавка '+(j+1),v.toFixed(2).replace('.',',')])];
+ default:return [];
+ }
+}
+function updateReading(frame,i){
+ const n=Number(frame.dataset.fig),rows=readingRows(n,i,frame.cutModel);
+ if(!rows.length)return;
+ let panel=frame.querySelector('.iData');
+ if(!panel){
+   panel=document.createElement('details');
+   panel.className='iData';
+   panel.innerHTML='<summary>Данные рисунка '+n+'</summary><dl></dl>';
+   frame.querySelector('.iView').after(panel);
+ }
+ // Обновляем только значения, чтобы сохранить раскрытие и фокус на заголовке.
+ panel.querySelector('dl').innerHTML=rows.map(([key,value])=>
+   '<div><dt>'+esc(key)+'</dt><dd>'+esc(value)+'</dd></div>').join('');
+}
 function block(b){
  const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
  const name=captions[n],cap=esc(b.cap);
@@ -1222,7 +1274,7 @@ function redraw(){
  drawing.setAttribute('aria-describedby',desc.id);
  const width=+drawing.getAttribute('width');
  const target=Math.max(14,.875*parseFloat(getComputedStyle(document.documentElement).fontSize||'16'));
- const fit=w;
+ const fit=Math.max(w,Math.ceil(17*target));
  art.style.width=Math.round(fit*zoom)+'px';
  viewport.style.maxHeight=zoom===1?'none':'75vh';
  const minSize=Math.ceil(target*width/fit*10)/10;
@@ -1313,6 +1365,7 @@ function printed(){
 }
 let initialized=false;
 function mount(main){
+ for(const f of main.querySelectorAll('.iFrame'))updateReading(f,0);
  mountCuts(main);
  if(!initialized){
    initialized=true;
