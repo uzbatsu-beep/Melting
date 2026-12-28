@@ -1395,13 +1395,21 @@ function mount(main){
  redraw();
  if(typeof ResizeObserver==='function'){
    const board=root.querySelector('.iBoard');
-   let width=board.clientWidth;
+   // Размер текста может измениться при той же ширине окна.
+   const unit=document.createElement('span');
+   unit.setAttribute('aria-hidden','true');
+   unit.style.cssText='position:absolute;width:1rem;height:0;visibility:hidden;pointer-events:none';
+   board.appendChild(unit);
+   let width=board.clientWidth,rem=unit.getBoundingClientRect().width;
    watch=new ResizeObserver(()=>{
-     if(width===board.clientWidth)return;
+     const next=unit.getBoundingClientRect().width;
+     if(width===board.clientWidth&&rem===next)return;
      width=board.clientWidth;
+     rem=next;
      requestAnimationFrame(()=>{if(board.isConnected)redraw()});
    });
    watch.observe(board);
+   watch.observe(unit);
  }
 }
 return {ironG,heatG,syncHeatG,energy8,syncEnergy8,cutFrame,printCut,block,mount,stage,samples,magnesiumChart,densityIndex,mlDraw};
