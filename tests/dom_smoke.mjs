@@ -22,7 +22,7 @@ const dom = new JSDOM(html, {
     window.IntersectionObserver = class { constructor(cb) { this.cb = cb; } observe() {} unobserve() {} disconnect() {} };
     window.scrollTo = () => {};
     window.HTMLElement.prototype.scrollIntoView = function () {};
-    window.matchMedia = q => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
+    window.matchMedia = q => ({ matches: q === "(max-width:1100px)", media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     window.requestAnimationFrame = cb => setTimeout(cb, 0);
   }
 });
@@ -396,6 +396,47 @@ t("afterprint restores closed details", [...document.querySelectorAll("details.h
 }
 
 t("ILL-09 · modules, links, widgets and print", await verifyIllustrations(document) === 16);
+
+// GA-01/02/08. The media query above emulates the collapsible table of contents.
+{
+  const find = selector => document.querySelector(selector);
+  const toc = find("#tocBtn"), sidebar = find("#sidebar");
+  const key = (element, value) => element.dispatchEvent(new window.KeyboardEvent("keydown", {
+    key: value, bubbles: true, cancelable: true
+  }));
+  const tabs = Array.from(document.querySelectorAll("#partTabs [data-part-btn]"));
+  const folded = () => !document.body.classList.contains("toc-open") &&
+    sidebar.hasAttribute("inert") && toc.getAttribute("aria-expanded") === "false";
+  t("GA-08 · named disclosure", folded() && toc.getAttribute("aria-label")?.includes("Оглавление") &&
+    toc.getAttribute("aria-controls") === sidebar.id);
+  tabs[0].focus();
+  for (const [code, index] of [["ArrowLeft", 3], ["ArrowRight", 0], ["End", 3], ["Home", 0]]) {
+    key(document.activeElement, code);
+    t("GA-01 · " + code, document.activeElement === tabs[index]);
+  }
+  for (const [index, tab] of tabs.entries()) {
+    tab.focus();
+    tab.click();
+    t("GA-01 · part " + (index + 1), document.activeElement === tab &&
+      tab.matches('.on[aria-current="page"]') && document.querySelectorAll("#partTabs [aria-current]").length === 1);
+  }
+  for (const action of ["Escape", "scrim", "toggle", "link"]) {
+    toc.focus();
+    toc.click();
+    t("GA-08 · open before " + action, !sidebar.hasAttribute("inert") &&
+      toc.getAttribute("aria-expanded") === "true" && sidebar.contains(document.activeElement));
+    if (action === "Escape") key(document.activeElement, "Escape");
+    if (action === "scrim") find("#scrim").click();
+    if (action === "toggle") toc.click();
+    if (action === "link") {
+      const link = find('#sideNav a[data-go*="|m"]');
+      link.click();
+      t("GA-02 · module address", window.location.hash === link.getAttribute("href"));
+    }
+    t("GA-08 · " + action + " closes and restores focus", folded() && document.activeElement === toc);
+  }
+}
+
 t("console clean", errors.length === 0, errors.join(" | ").slice(0, 600));
 
 console.log(`\n${pass} passed, ${fail} failed`);
