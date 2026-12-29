@@ -1,4 +1,4 @@
-"""GA-01/02/03/04/08. Run python tests/navigation.py with Playwright and Chromium installed."""
+"""GA-01/02/03/04/07/08. Run python tests/navigation.py with Playwright and Chromium installed."""
 import os
 import re
 from pathlib import Path
@@ -51,6 +51,33 @@ def check_readability(page, part):
     }""")
 
 
+def check_heatcalc(page, width, light):
+    states = page.evaluate("""() => {
+        const root = document.querySelector('[data-widget="heatcalc"]');
+        const input = root.querySelector("#hcE");
+        const status = root.querySelector("#hcB");
+        const grid = root.querySelector(".w-outs");
+        const cards = [...grid.querySelectorAll(".w-out")];
+        const rect = el => el.getBoundingClientRect();
+        return ["55", "", "55"].map(value => {
+            input.value = value;
+            input.dispatchEvent(new Event("input", {bubbles: true}));
+            return {
+                heights: cards.map(el => rect(el).height),
+                values: cards.map(el => el.querySelector(".v").textContent.trim()),
+                above: rect(status).height > 0 && rect(status).bottom <= rect(grid).top,
+                fits: [document.documentElement, status, grid, ...cards].every(
+                    el => el.scrollWidth <= el.clientWidth + 1)
+            };
+        });
+    }""")
+    before, blank, restored = states
+    assert all(s["above"] and s["fits"] for s in states), (width, light, states)
+    assert before == restored and "—" not in before["values"], (width, light, states)
+    assert blank["values"] == ["—"] * 5, (width, light, states)
+    assert min(blank["heights"]) > 0 and blank["heights"] == before["heights"], (width, light, states)
+
+
 def check_navigation(page, html):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -93,6 +120,8 @@ def check_navigation(page, html):
                   return bad;
                 }""")
                 assert not issues, (part, width, light, issues)
+                if part == 1:
+                    check_heatcalc(page, width, light)
         check_readability(page, part)
     page.set_viewport_size({"width": 360, "height": 800})
     toc = page.locator("#tocBtn")
@@ -141,6 +170,6 @@ if __name__ == "__main__":
         try:
             page = browser.new_page(offline=True, reduced_motion="reduce")
             check_navigation(page, Path(__file__).resolve().parents[1] / "MetalMelting.html")
-            print("PASS GA-01/02/03/04/08")
+            print("PASS GA-01/02/03/04/07/08")
         finally:
             browser.close()

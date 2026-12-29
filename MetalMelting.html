@@ -325,6 +325,19 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .eleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font:600 10.5px var(--mono);color:var(--dim)}
 .eleg span{display:inline-flex;align-items:center;gap:5px}
 .eleg i{display:inline-block;width:10px;height:10px;border-radius:3px}
+/* M4: keep long assessments outside the five numeric results. */
+#hcBar:empty,#hcLeg:empty{display:none}
+#hcB{display:block;margin-top:14px;font-size:.875rem;line-height:1.45;overflow-wrap:anywhere}
+#hcB span{display:block}
+.hc-furn{margin-top:12px;color:var(--dim);font-weight:600}
+.hc-furn+#hcB{margin-top:6px}
+[data-widget="heatcalc"] input[aria-invalid="true"]{border-color:var(--warn)}
+[data-widget="heatcalc"] .w-grid{grid-template-columns:repeat(auto-fit,minmax(max(150px,30%),1fr))}
+[data-widget="heatcalc"] .w-outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));grid-auto-rows:1fr;margin-top:12px}
+[data-widget="heatcalc"] .w-out{display:grid;grid-template-rows:1fr auto;min-width:0;overflow-wrap:anywhere}
+[data-widget="heatcalc"] .v{min-height:43px;line-height:28px}
+[data-widget="heatcalc"] .v small{display:block;line-height:15px}
+#hcCopy:disabled{color:var(--dim);border-color:var(--line);cursor:not-allowed}
 .ch-tbl{width:100%;min-width:560px;border-collapse:collapse}
 .ch-tbl th,.ch-tbl td{padding:7px 8px;font-size:12px}
 .ch-tbl input{padding:6px 8px;font-size:12.5px}
@@ -3220,16 +3233,51 @@ ${field("Температура расплава Tзал","°C",`type="number" i
 <div class="field"><label id="hcPLab">Мощность печи <span class="unit">· кВт</span></label><input type="number" id="hcP" step="5" min="1" max="50000" value="${av("hcP",75)}"></div>
 ${field("КПД печи с потерями","%",`type="number" id="hcE" step="1" min="10" max="95" value="${av("hcE",55)}"`)}</div>
 <div class="ebar" id="hcBar" aria-label="Структура энергии плавки"></div><div class="eleg" id="hcLeg"></div>
-<div class="w-outs">${out("hcPer","Теоретически на 1 кг","кДж/кг")}${out("hcTh","Теоретическая энергия плавки","кВт·ч")}${out("hcAct","Расход по модели с КПД","кВт·ч")}${out("hcSpec","Удельный расход","кВт·ч/т")}${out("hcTime","Время при введ. мощности и КПД","ч")}<div class="w-out"><div class="l">Оценка${furnTag?` · ${escapeAttr(furnTag)}`:""}</div><div style="margin-top:7px" id="hcB">—</div></div></div>
+${furnTag?`<div class="hc-furn">${escapeAttr(furnTag)}</div>`:""}
+<div id="hcB" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="w-outs">${out("hcPer","Теоретически на 1 кг","кДж/кг")}${out("hcTh","Теоретическая энергия плавки","кВт·ч")}${out("hcAct","Расход по модели с КПД","кВт·ч")}${out("hcSpec","Удельный расход","кВт·ч/т")}${out("hcTime","Время при введ. мощности и КПД","ч")}</div>
 <div class="w-actions"><button type="button" class="mini-btn" id="hcCopy">Скопировать строку в журнал</button></div>
 <div class="w-note">Учебная модель: Q = m·[1,00·(660−T0) + 397 + 1,08·(Tзал−660)] кДж. Для природного газа принято Qн ≈ 9,5 кВт·ч/нм³ (1 кВт ≈ 860 ккал/ч). Фактический расход (кВт·ч/т или нм³/т) сверяют со счётчиком конкретной печи.</div>`;
+// M3 can rebuild this widget after the page labels have already been linked.
+$$(".field",root).forEach(f=>$("label",f).htmlFor=$("input,select",f).id);
+const status=$("#hcB",root);
+const assess=(style,html)=>{
+status.className="badge "+style;
+if(status.innerHTML!==html)status.innerHTML=html;
+};
 const calc=()=>{
 const md=$("#hcMode",root).value,m=parseFloat($("#hcM",root).value),T0=parseFloat($("#hcT0",root).value),Tp=parseFloat($("#hcTp",root).value),Praw=parseFloat($("#hcP",root).value),eta=parseFloat($("#hcE",root).value);
 $("#hcPLab",root).innerHTML=md==="elec"?`Мощность печи <span class="unit">· кВт</span>`:md==="gas_m3"?`Расход газа горелок <span class="unit">· нм³/ч</span>`:`Мощность горелок <span class="unit">· тыс. ккал/ч</span>`;
 if(!snapshot)setCalcWS({hcMode:md,hcM:m,hcT0:T0,hcTp:Tp,hcP:Praw,hcE:eta});
-if(!(m>0&&Tp>=650&&T0<650&&Praw>0&&eta>=10&&eta<=95)){if(snapshot)return null;ILL.syncEnergy8(root,null);$("#hcB",root).innerHTML=`<span class="badge b-warn">проверьте ввод: Tзал ≥ 650 °C, масса и мощность > 0, КПД 10–95 % (введите явно для выбранной печи)</span>`;["hcPer","hcTh","hcAct","hcSpec","hcTime"].forEach(id=>setOut(root,id,"—"));$("#hcBar",root).innerHTML="";$("#hcLeg",root).innerHTML="";return;}
+const checks=[
+["hcM",m>0,"Укажите массу плавки больше 0 кг."],
+["hcT0",T0<650,"Укажите температуру шихты ниже 650 °C."],
+["hcTp",Tp>=650,"Укажите температуру расплава от 650 °C."],
+["hcP",Praw>0,md==="gas_m3"?"Укажите расход газа больше 0 нм³/ч.":"Укажите мощность больше нуля."],
+["hcE",eta>=10&&eta<=95,"Введите КПД от 10 до 95 %."]
+];
+const errors=checks.filter(([,ok])=>!ok);
+if(snapshot)return errors.length?null:ILL.energy8(T0,Tp,eta);
+$("#hcCopy",root).disabled=errors.length>0;
+for(const [id,ok] of checks){
+const input=$("#"+id,root);
+if(ok){
+input.removeAttribute("aria-invalid");
+input.removeAttribute("aria-describedby");
+}else{
+input.setAttribute("aria-invalid","true");
+input.setAttribute("aria-describedby",id+"Error");
+}
+}
+if(errors.length){
+assess("b-warn",errors.map(([id,,message])=>`<span id="${id}Error">${message}</span>`).join(""));
+ILL.syncEnergy8(root,null);
+["hcPer","hcTh","hcAct","hcSpec","hcTime"].forEach(id=>setOut(root,id,"—"));
+$("#hcBar",root).innerHTML="";
+$("#hcLeg",root).innerHTML="";
+return;
+}
 const model=ILL.energy8(T0,Tp,eta);
-if(snapshot)return model;
 ILL.syncEnergy8(root,model);
 const qSol=1.00*(660-T0),qMelt=397,qSup=Math.max(0,1.08*(Tp-660)),per=1.00*(660-T0)+397+1.08*(Tp-660);
 const kwh=m*per/3600,kwhAct=kwh/(eta/100),kwhPerT=kwhAct/(m/1000);
@@ -3247,7 +3295,7 @@ else if(Tp<660)b=["b-info","нижняя часть окна дозирован�
 else if(md==="elec"&&eta<35)b=["b-warn","низкий КПД · потери печи съедают мощность — проверьте загрузку и открытую печь"];
 else if(md!=="elec"&&eta<22)b=["b-warn","очень низкий КПД газовой печи · проверьте горелки, рекуперацию и дверцу"];
 else b=["b-info",md==="elec"?"учебный ориентир · сверьте со счётчиком энергии и паспортом печи":`газовый эквивалент ${fmt(Pkw,0)} кВт · сверьте с расходомером газа и паспортом`];
-$("#hcB",root).innerHTML=`<span class="badge ${b[0]}">${b[1]}</span>`;};
+assess(b[0],b[1]);};
 if(snapshot)return calc();
 $$("[data-hp]",root).forEach(b=>b.addEventListener("click",()=>{const[md,e]=b.dataset.hp.split("|");$("#hcMode",root).value=md;$("#hcE",root).value=e;calc();}));
 $("#hcCopy",root).addEventListener("click",e=>{const md=$("#hcMode",root).value;const line=`Энергия плавки${sv("hcFurn","")?` (${sv("hcFurn","")})`:""}: m=${$("#hcM",root).value} кг, T=${$("#hcT0",root).value}→${$("#hcTp",root).value} °C, режим=${md}, КПД=${$("#hcE",root).value}%, Qтеор=${$("#hcTh",root).textContent.trim()}, факт=${$("#hcAct",root).textContent.trim()}, уд.=${$("#hcSpec",root).textContent.trim()}, время=${$("#hcTime",root).textContent.trim()}`;copyLog(e.currentTarget,line);});

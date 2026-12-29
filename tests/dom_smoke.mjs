@@ -53,6 +53,7 @@ t("furnaces passport gap badge", txt('[data-widget="furnaces"]').includes("не 
   await new Promise(r => setTimeout(r, 80));
   t("furnaces -> heatcalc gas mode linkage", document.querySelector("#hcMode")?.value === "gas_m3" && txt("#hcAct").includes("нм³ газа") && document.querySelectorAll("#hcBar .eseg").length === 4, txt("#hcAct"));
   setClick("#hcCopy");
+  for (let i = 0; i < 20 && !txt("#hcCopy").includes("Скопировано"); i++) await new Promise(r => setTimeout(r, 25));
   t("heatcalc copy log confirms", txt("#hcCopy").includes("Скопировано"), txt("#hcCopy"));
   // P1 ML-M34: the second furnace has no local efficiency, not the first one's.
   await goPart(1);
@@ -61,11 +62,47 @@ t("furnaces passport gap badge", txt('[data-widget="furnaces"]').includes("не 
   setv("#fuCap", "200"); setv("#fuPow", "75"); setv("#fuEta", "");
   setClick("#fuSend");
   await new Promise(r => setTimeout(r, 80));
+  const fieldError = id => {
+    const input = document.getElementById(id);
+    const message = document.getElementById(input.getAttribute("aria-describedby"));
+    return input.getAttribute("aria-invalid") === "true" && message?.closest("#hcB") && message.textContent;
+  };
+  const cleared = id => {
+    const input = document.getElementById(id);
+    return !input.hasAttribute("aria-invalid") && !input.hasAttribute("aria-describedby") &&
+      !document.getElementById(id + "Error");
+  };
+  t("GA-07 M3 transfer keeps label and specific error", document.querySelector("label[for=hcE]") &&
+    fieldError("hcE")?.includes("КПД") && document.querySelector("#hcB").children.length === 1);
+  t("GA-07 live status independent of cards", document.querySelector('#hcB[role=status] + .w-outs') &&
+    document.querySelectorAll('[data-widget=heatcalc] .w-outs > .w-out').length === 5);
   t("ML-M34 blank second furnace efficiency clears stale calculation", document.querySelector("#hcE")?.value === "" && txt("#hcTime").includes("—") && txt("#hcAct").includes("—") && !document.querySelectorAll("#hcBar .eseg").length && txt("#hcB").includes("КПД"));
   await goPart(2); await goPart(1);
   t("ML-M34 blank efficiency survives navigation", document.querySelector("#hcE")?.value === "" && txt("#hcTime").includes("—"));
   setv("#hcE","60");
   t("ML-M34 explicit efficiency enables computation", !txt("#hcTime").includes("—"));
+  t("GA-07 valid after navigation", cleared("hcE") && !document.querySelector("#hcCopy").disabled);
+  for (const eta of ["", "9", "96"]) {
+    setv("#hcE", eta);
+    t("GA-07 invalid efficiency " + (eta || "blank"), fieldError("hcE")?.includes("10 до 95") &&
+      ["hcPer", "hcTh", "hcAct", "hcSpec", "hcTime"].every(id => txt("#" + id) === "—") &&
+      !txt("#hcLeg") && !document.querySelector("#hcBar .eseg") && document.querySelector("#hcCopy").disabled);
+  }
+  setv("#hcM","0");
+  t("GA-07 separate descriptions", fieldError("hcM")?.includes("массу") && fieldError("hcE")?.includes("КПД"));
+  setv("#hcE","10");
+  t("GA-07 keep remaining error", cleared("hcE") && fieldError("hcM") && txt("#hcTime") === "—");
+  setv("#hcM","200");
+  for (const eta of ["10", "95"]) {
+    setv("#hcE", eta);
+    t("GA-07 inclusive efficiency " + eta, cleared("hcE") && cleared("hcM") && txt("#hcTime") !== "—" &&
+      document.querySelectorAll("#hcBar .eseg").length === 4 && !document.querySelector("#hcCopy").disabled);
+  }
+  setv("#hcE","");
+  setClick('[data-hp="gas_m3|52"]');
+  t("GA-07 preset restores gas calculation", cleared("hcE") && txt("#hcAct").includes("нм³ газа"));
+  setv("#hcP","0");
+  t("GA-07 gas flow error", fieldError("hcP")?.includes("расход газа") && cleared("hcE"));
   // restore default elec 300 kg / 75 kW / 55% for standard checks
   setClick("#fuClr");
   setv("#hcMode", "elec"); setv("#hcM", "300"); setv("#hcP", "75"); setv("#hcE", "55");
