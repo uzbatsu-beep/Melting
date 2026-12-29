@@ -54,8 +54,8 @@ header{position:fixed;top:0;left:0;right:0;height:auto;z-index:70;display:flex;a
 .brand b i{font-style:normal;color:var(--acc);transition:color .5s}
 .brand small{display:block;font:600 9px var(--mono);color:var(--dim);letter-spacing:1.5px;text-transform:uppercase}
 .parts{display:flex;gap:6px;margin:0 auto;max-width:100%}
-.ptab{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--s1);color:var(--dim);border-radius:999px;padding:7px 14px;font:600 12.5px var(--txt);cursor:pointer;white-space:nowrap;transition:.25s}
-.ptab .n{font:700 11px var(--mono);color:var(--acc);transition:.25s}
+.ptab{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--s1);color:var(--dim);border-radius:999px;padding:7px 14px;font:600 12.5px var(--txt);cursor:pointer;white-space:nowrap;transition:transform .25s,border-color .25s,box-shadow .25s}
+.ptab .n{font:700 11px var(--mono);color:var(--acc)}
 .ptab:hover{color:var(--ink);border-color:var(--line2);transform:translateY(-1px)}
 .ptab.on{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#0a0d12;border-color:transparent;box-shadow:0 4px 18px var(--glow)}
 .ptab.on .n{color:inherit;transition:none}
