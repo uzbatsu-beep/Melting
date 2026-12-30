@@ -22,7 +22,7 @@ const dom = new JSDOM(html, {
     window.IntersectionObserver = class { constructor(cb) { this.cb = cb; } observe() {} unobserve() {} disconnect() {} };
     window.scrollTo = () => {};
     window.HTMLElement.prototype.scrollIntoView = function () {};
-    window.matchMedia = q => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
+    window.matchMedia = q => ({ matches: q === "(max-width:1100px)", media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     window.requestAnimationFrame = cb => setTimeout(cb, 0);
   }
 });
@@ -53,6 +53,7 @@ t("furnaces passport gap badge", txt('[data-widget="furnaces"]').includes("не 
   await new Promise(r => setTimeout(r, 80));
   t("furnaces -> heatcalc gas mode linkage", document.querySelector("#hcMode")?.value === "gas_m3" && txt("#hcAct").includes("нм³ газа") && document.querySelectorAll("#hcBar .eseg").length === 4, txt("#hcAct"));
   setClick("#hcCopy");
+  for (let i = 0; i < 20 && !txt("#hcCopy").includes("Скопировано"); i++) await new Promise(r => setTimeout(r, 25));
   t("heatcalc copy log confirms", txt("#hcCopy").includes("Скопировано"), txt("#hcCopy"));
   // P1 ML-M34: the second furnace has no local efficiency, not the first one's.
   await goPart(1);
@@ -61,11 +62,47 @@ t("furnaces passport gap badge", txt('[data-widget="furnaces"]').includes("не 
   setv("#fuCap", "200"); setv("#fuPow", "75"); setv("#fuEta", "");
   setClick("#fuSend");
   await new Promise(r => setTimeout(r, 80));
+  const fieldError = id => {
+    const input = document.getElementById(id);
+    const message = document.getElementById(input.getAttribute("aria-describedby"));
+    return input.getAttribute("aria-invalid") === "true" && message?.closest("#hcB") && message.textContent;
+  };
+  const cleared = id => {
+    const input = document.getElementById(id);
+    return !input.hasAttribute("aria-invalid") && !input.hasAttribute("aria-describedby") &&
+      !document.getElementById(id + "Error");
+  };
+  t("GA-07 M3 transfer keeps label and specific error", document.querySelector("label[for=hcE]") &&
+    fieldError("hcE")?.includes("КПД") && document.querySelector("#hcB").children.length === 1);
+  t("GA-07 live status independent of cards", document.querySelector('#hcB[role=status] + .w-outs') &&
+    document.querySelectorAll('[data-widget=heatcalc] .w-outs > .w-out').length === 5);
   t("ML-M34 blank second furnace efficiency clears stale calculation", document.querySelector("#hcE")?.value === "" && txt("#hcTime").includes("—") && txt("#hcAct").includes("—") && !document.querySelectorAll("#hcBar .eseg").length && txt("#hcB").includes("КПД"));
   await goPart(2); await goPart(1);
   t("ML-M34 blank efficiency survives navigation", document.querySelector("#hcE")?.value === "" && txt("#hcTime").includes("—"));
   setv("#hcE","60");
   t("ML-M34 explicit efficiency enables computation", !txt("#hcTime").includes("—"));
+  t("GA-07 valid after navigation", cleared("hcE") && !document.querySelector("#hcCopy").disabled);
+  for (const eta of ["", "9", "96"]) {
+    setv("#hcE", eta);
+    t("GA-07 invalid efficiency " + (eta || "blank"), fieldError("hcE")?.includes("10 до 95") &&
+      ["hcPer", "hcTh", "hcAct", "hcSpec", "hcTime"].every(id => txt("#" + id) === "—") &&
+      !txt("#hcLeg") && !document.querySelector("#hcBar .eseg") && document.querySelector("#hcCopy").disabled);
+  }
+  setv("#hcM","0");
+  t("GA-07 separate descriptions", fieldError("hcM")?.includes("массу") && fieldError("hcE")?.includes("КПД"));
+  setv("#hcE","10");
+  t("GA-07 keep remaining error", cleared("hcE") && fieldError("hcM") && txt("#hcTime") === "—");
+  setv("#hcM","200");
+  for (const eta of ["10", "95"]) {
+    setv("#hcE", eta);
+    t("GA-07 inclusive efficiency " + eta, cleared("hcE") && cleared("hcM") && txt("#hcTime") !== "—" &&
+      document.querySelectorAll("#hcBar .eseg").length === 4 && !document.querySelector("#hcCopy").disabled);
+  }
+  setv("#hcE","");
+  setClick('[data-hp="gas_m3|52"]');
+  t("GA-07 preset restores gas calculation", cleared("hcE") && txt("#hcAct").includes("нм³ газа"));
+  setv("#hcP","0");
+  t("GA-07 gas flow error", fieldError("hcP")?.includes("расход газа") && cleared("hcE"));
   // restore default elec 300 kg / 75 kW / 55% for standard checks
   setClick("#fuClr");
   setv("#hcMode", "elec"); setv("#hcM", "300"); setv("#hcP", "75"); setv("#hcE", "55");
@@ -391,11 +428,54 @@ t("afterprint restores closed details", [...document.querySelectorAll("details.h
   for(const eff of ['55','60','','55']){
     setv('#hcE',eff);
     const chart=f.querySelector('.iArt').textContent;
+    const values=f.querySelector('.iData dl').textContent;
+    t('GA-03 · ML05 · КПД '+eff,eff ? values.includes('КПД'+eff+' %') : values.includes('Нет расчёта')&&!values.includes('кВт'));
     t('ML05 · КПД '+eff,eff ? Math.abs(f.cutModel.input-1069.4/36/Number(eff))<1e-8 && chart.includes('0,297') : !f.cutModel && chart.includes('Нет расчёта'));
   }
 }
 
 t("ILL-09 · modules, links, widgets and print", await verifyIllustrations(document) === 16);
+
+// GA-01/02/08. The media query above emulates the collapsible table of contents.
+{
+  const find = selector => document.querySelector(selector);
+  const toc = find("#tocBtn"), sidebar = find("#sidebar");
+  const key = (element, value) => element.dispatchEvent(new window.KeyboardEvent("keydown", {
+    key: value, bubbles: true, cancelable: true
+  }));
+  const tabs = Array.from(document.querySelectorAll("#partTabs [data-part-btn]"));
+  const folded = () => !document.body.classList.contains("toc-open") &&
+    sidebar.hasAttribute("inert") && toc.getAttribute("aria-expanded") === "false";
+  t("GA-08 · named disclosure", folded() && toc.getAttribute("aria-label")?.includes("Оглавление") &&
+    toc.getAttribute("aria-controls") === sidebar.id);
+  tabs[0].focus();
+  for (const [code, index] of [["ArrowLeft", 3], ["ArrowRight", 0], ["End", 3], ["Home", 0]]) {
+    key(document.activeElement, code);
+    t("GA-01 · " + code, document.activeElement === tabs[index]);
+  }
+  for (const [index, tab] of tabs.entries()) {
+    tab.focus();
+    tab.click();
+    t("GA-01 · part " + (index + 1), document.activeElement === tab &&
+      tab.matches('.on[aria-current="page"]') && document.querySelectorAll("#partTabs [aria-current]").length === 1);
+  }
+  for (const action of ["Escape", "scrim", "toggle", "link"]) {
+    toc.focus();
+    toc.click();
+    t("GA-08 · open before " + action, !sidebar.hasAttribute("inert") &&
+      toc.getAttribute("aria-expanded") === "true" && sidebar.contains(document.activeElement));
+    if (action === "Escape") key(document.activeElement, "Escape");
+    if (action === "scrim") find("#scrim").click();
+    if (action === "toggle") toc.click();
+    if (action === "link") {
+      const link = find('#sideNav a[data-go*="|m"]');
+      link.click();
+      t("GA-02 · module address", window.location.hash === link.getAttribute("href"));
+    }
+    t("GA-08 · " + action + " closes and restores focus", folded() && document.activeElement === toc);
+  }
+}
+
 t("console clean", errors.length === 0, errors.join(" | ").slice(0, 600));
 
 console.log(`\n${pass} passed, ${fail} failed`);

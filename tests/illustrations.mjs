@@ -24,6 +24,57 @@ export default async function verifyIllustrations(document) {
   function check(ok, message) {
     if (!ok) throw new Error("ILL-09 · " + message);
   }
+  // GA-06. Test CSS matching in jsdom and actual SVG rendering in browsers.
+  const hasLayout = typeof win.SVGGraphicsElement?.prototype.getScreenCTM === "function";
+  const defaults = {ln:1.2, ac:2.4, gd:2.2, wn:2.2, bd:2.2, cy:2.4, mg:2.4, bl:2.2, vi:2.2, lm:2.2, sL:1};
+  function strokeRules() {
+    const widths = Array.from(document.querySelector("style").sheet.cssRules)
+      .filter(rule => rule.selectorText && rule.style.getPropertyValue("stroke-width"));
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "fig");
+    svg.style.cssText = "position:absolute;visibility:hidden;width:1px;height:1px";
+    document.body.appendChild(svg);
+    try {
+      for (const [name, base] of Object.entries(defaults)) {
+        for (const value of [null, 0, 1.75, 3]) {
+          const node = document.createElementNS(ns, name === "sL" ? "rect" : "path");
+          node.setAttribute("class", name);
+          if (value !== null) node.setAttribute("stroke-width", String(value));
+          svg.appendChild(node);
+          // A presentation attribute must not be shadowed by a class rule.
+          const rules = widths.filter(rule => node.matches(rule.selectorText));
+          if (value === null) {
+            check(rules.length === 1 && Number(rules[0].style.getPropertyValue("stroke-width")) === base,
+              "GA-06 " + name + " default " + base);
+          } else {
+            check(!rules.length, "GA-06 " + name + " overrides " + value);
+          }
+          if (hasLayout) {
+            const actual = win.getComputedStyle(node).strokeWidth;
+            check(parseFloat(actual) === (value ?? base), "GA-06 " + name + " width " + actual);
+          }
+        }
+      }
+    } finally {
+      svg.remove();
+    }
+  }
+  function checkStrokes(root, label) {
+    check(!root.querySelector("[sL], [sl]"), label + " bare sL attribute");
+    if (!hasLayout) return;
+    for (const node of all(root, "[stroke-width]")) {
+      const actual = parseFloat(win.getComputedStyle(node).strokeWidth);
+      const intended = Number(node.getAttribute("stroke-width"));
+      check(Math.abs(actual - intended) < .001, label + " stroke " + actual + " vs " + intended);
+    }
+    for (const node of all(root, ".sL, rect[stroke]:not([stroke='none'])")) {
+      const style = win.getComputedStyle(node);
+      check(style.stroke !== "none" && parseFloat(style.strokeWidth) > 0, label + " missing outline");
+    }
+  }
+  strokeRules();
+
   const show = async part => {
     document.querySelector('[data-part-btn="' + part + '"]').click();
     await new Promise(resolve => win.setTimeout(resolve, 100));
@@ -62,11 +113,24 @@ export default async function verifyIllustrations(document) {
       }
     }
   }
+  // GA-03. HTML data is available independently of SVG text and zoom.
+  const units = {"ML03": "°C", "ML05": "кДж/кг", "ML08": "% Fe", "ML09": "кг", "ML12": "г/см³", "ML16": "не задана"};
+  function readData(frame, code) {
+    const data = frame.querySelector(".iData");
+    if (!(code in units)) return;
+    check(data?.querySelector("summary") && data.querySelector("dd"), code + " data panel");
+    const text = data.querySelector("dl").textContent;
+    check(!/undefined|NaN|Infinity/.test(text), code + " invalid data");
+    check(text.includes(units[code]) || /Проверьте ввод M/.test(text), code + " missing unit");
+    check(all(data, "dt").length === all(data, "dd").length, code + " unpaired rows");
+  }
+
   const destinations = new Set();
   const links = new Set();
   for (let part = 1; part <= 4; part++) {
     await show(part);
     const main = document.querySelector("#main");
+    for (const svg of all(main, "svg.fig")) checkStrokes(svg, svg.parentNode.id);
     const rows = expected.filter(row => row[0] === part);
     const frames = all(main, ".iFrame");
     check(frames.length === rows.length, "part " + part + " count");
@@ -85,12 +149,20 @@ export default async function verifyIllustrations(document) {
       const widgets = all(parent, "[data-widget]");
       check(widgets.map(w => w.dataset.widget).join(" ") === neighbours, code + " neighbours");
       for (const w of widgets) check(w.querySelector(".w-body")?.children.length, code + " empty " + w.dataset.widget);
+      checkStrokes(frame.querySelector(".iArt"), code);
+      readData(frame, code);
+      const panel = frame.querySelector(".iData");
+      if (panel) panel.open = true;
       for (const button of all(frame, "button[data-cut], button[data-event], button[data-phase]")) {
         button.click();
+        checkStrokes(frame.querySelector(".iArt"), code);
+        readData(frame, code);
+        check(!panel || (panel.open && panel.isConnected), code + " collapsed data panel");
         check(button.getAttribute("aria-pressed") === "true" && frame.querySelector(".iArt svg"), code + " state " + button.textContent);
       }
       frame.querySelector('[data-scale="1"]').click();
       frame.querySelector('[data-scale="0"]').click();
+      if (panel) panel.open = false;
     });
     checkIds("part " + part);
     printEvent("beforeprint");
